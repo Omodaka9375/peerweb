@@ -2,7 +2,7 @@ import WebTorrent, { type Torrent, type TorrentFile, type TorrentOptions } from 
 import MemoryChunkStore from 'memory-chunk-store';
 import { PeerWebCache } from './cache';
 import { fileFromBuffer, sanitizeSite } from './html';
-import type { ActiveLoad, SeededTorrent, SiteData } from './types';
+import type { ActiveLoad, SiteData } from './types';
 import { calculateOptimalPieceLength, isValidTorrentHash, sanitizeHash } from './utils';
 import { TRACKERS } from './config';
 
@@ -139,25 +139,6 @@ export class TorrentManager {
                 return data;
             })
         );
-        try {
-            const payload = await Promise.all(
-                files.map(async (file) => ({
-                    name: (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name,
-                    data: Buffer.from(await file.arrayBuffer()).toString('base64')
-                }))
-            );
-            const response = await fetch('/upload', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ files: payload })
-            });
-            if (response.ok) {
-                const result = (await response.json()) as SeededTorrent;
-                return { infoHash: result.hash } as Torrent;
-            }
-        } catch {
-            // Browser seeding below is the fallback when the VPS upload API is unavailable.
-        }
         const totalSize = files.reduce((sum, file) => sum + file.size, 0);
         const options: TorrentOptions & { pieceLength: number } = {
             announce: [...TRACKERS],

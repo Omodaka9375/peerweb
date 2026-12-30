@@ -10,10 +10,6 @@ export interface SiteFile {
 
 export type SiteData = Record<string, SiteFile>;
 
-export interface SeededTorrent {
-    hash: string;
-}
-
 export interface ActiveLoad {
     readonly generation: number;
     readonly hash: string;

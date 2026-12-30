@@ -44,18 +44,13 @@ function sanitizeHtml(html: string): string {
     const clean = new DOMParser().parseFromString(
         DOMPurify.sanitize(html, {
             WHOLE_DOCUMENT: true,
-            FORBID_TAGS: ['iframe', 'object', 'embed', 'frame', 'frameset'],
+            FORBID_TAGS: ['iframe', 'object', 'embed', 'frame', 'frameset', 'script'],
             FORBID_ATTR: ['srcdoc'],
-            ALLOW_DATA_ATTR: true,
-            ADD_TAGS: ['script'],
-            ADD_ATTR: ['type', 'src', 'crossorigin']
+            ALLOW_DATA_ATTR: true
         }),
         'text/html'
     );
-    clean.querySelectorAll('script:not([src])').forEach((script) => script.remove());
-    clean.querySelectorAll('script[src]').forEach((script) => {
-        if (!script.getAttribute('src')?.startsWith('/peerweb-site/')) script.remove();
-    });
+    clean.querySelectorAll('script').forEach((script) => script.remove());
     clean.querySelectorAll('link').forEach((link) => {
         const href = link.getAttribute('href') ?? '';
         if (!href.startsWith('/peerweb-site/')) link.remove();
@@ -90,8 +85,7 @@ export function processHtmlForPeerWeb(html: string, indexFileName: string, hash:
         ['source', 'src'],
         ['img', 'src'],
         ['video', 'src'],
-        ['audio', 'src'],
-        ['script', 'src']
+        ['audio', 'src']
     ];
 
     for (const [tag, attribute] of resourceAttributes) {
@@ -169,24 +163,7 @@ export function renderSiteDocument(siteData: SiteData, hash: string): string {
         style.textContent = decoder.decode(file.content);
         link.replaceWith(style);
     }
-    for (const script of document.querySelectorAll('script[src]')) {
-        const src = script.getAttribute('src');
-        if (!src?.startsWith(prefix)) {
-            script.remove();
-            continue;
-        }
-        const file = siteData[resourcePath(src)];
-        if (!file) {
-            script.remove();
-            continue;
-        }
-        const inline = document.createElement('script');
-        for (const attribute of Array.from(script.attributes)) {
-            if (attribute.name !== 'src') inline.setAttribute(attribute.name, attribute.value);
-        }
-        inline.textContent = decoder.decode(file.content);
-        script.replaceWith(inline);
-    }
+    document.querySelectorAll('script').forEach((script) => script.remove());
     return document.documentElement.outerHTML;
 }
 

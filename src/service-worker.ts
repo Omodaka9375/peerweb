@@ -39,7 +39,8 @@ function responseForRange(bytes: Uint8Array, contentType: string, rangeHeader: s
     const headers = new Headers({
         'Content-Type': contentType || 'application/octet-stream',
         'Accept-Ranges': 'bytes',
-        'Access-Control-Allow-Origin': '*'
+        'Access-Control-Allow-Origin': '*',
+        'X-Content-Type-Options': 'nosniff'
     });
     if (range === 'invalid') {
         headers.set('Content-Range', `bytes */${bytes.byteLength}`);
