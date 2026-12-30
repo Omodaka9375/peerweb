@@ -1,8 +1,22 @@
 import { build, context } from 'esbuild';
 import { polyfillNode } from 'esbuild-plugin-polyfill-node';
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, rm, readFile } from 'node:fs/promises';
 
 const watch = process.argv.includes('--watch');
+const evalPolyfillPattern = 'Function("return function*() {}")()';
+const cspSafePolyfills = {
+    name: 'csp-safe-polyfills',
+    setup(build) {
+        build.onLoad({ filter: /[\\/]nodelibs[\\/].*\.js$/ }, async (args) => {
+            const source = await readFile(args.path, 'utf8');
+            if (!source.includes(evalPolyfillPattern)) return undefined;
+            return {
+                contents: source.replaceAll(evalPolyfillPattern, '(function*(){}).constructor'),
+                loader: 'js'
+            };
+        });
+    }
+};
 const appPolyfills = polyfillNode({
     globals: { global: true, buffer: true, process: true },
     polyfills: {
@@ -42,7 +56,7 @@ await Promise.all([
 
 const appOptions = {
     ...common,
-    plugins: [appPolyfills],
+        plugins: [cspSafePolyfills, appPolyfills],
     entryPoints: ['src/app.ts'],
     outfile: 'dist/app.js'
 };
