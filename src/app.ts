@@ -6,7 +6,9 @@ import { PeerWebLogger } from './logger';
 import { TorrentManager } from './torrent';
 import { ToastNotification } from './toast';
 import type { ResourceRequestMessage, ResourceResponseMessage, SiteData } from './types';
-import { formatBytes, isValidTorrentHash, sanitizeHash, torrentHashFromLocation } from './utils';
+import { hashFromUserInput, formatBytes, torrentHashFromLocation } from './utils';
+import { qrSvg } from './qr';
+import type { SeedProgress } from './torrent';
 import type { Torrent } from 'webtorrent';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -93,10 +95,10 @@ class PeerWeb {
         else worker.postMessage(message);
     }
 
-    private async loadSite(rawHash: string): Promise<void> {
-        const hash = sanitizeHash(rawHash.trim());
-        if (!isValidTorrentHash(rawHash.trim())) {
-            this.toast.error('Enter a valid 40-character torrent info hash.');
+    private async loadSite(rawInput: string): Promise<void> {
+        const hash = hashFromUserInput(rawInput);
+        if (!hash) {
+            this.toast.error('Enter a valid PeerWeb link or site code.');
             return;
         }
         if (!('serviceWorker' in navigator)) {
@@ -122,7 +124,7 @@ class PeerWeb {
         const frame = byId<HTMLIFrameElement>('site-frame');
         frame.srcdoc = renderSiteDocument(siteData, hash);
         byId('cache-status').textContent = fromCache ? 'Cached site' : 'Downloaded site';
-        byId('current-hash').textContent = hash.slice(0, 16);
+        byId('site-viewer').dataset.hash = hash;
     }
 
     private showMainContent(): void {
@@ -165,7 +167,10 @@ class PeerWeb {
             if (torrentFile) void this.openTorrent(torrentFile);
             else void this.seedFiles(files);
         });
-        byId('copy-link').addEventListener('click', () => void this.copyText(byId('result-url').textContent ?? ''));
+        byId('copy-link').addEventListener(
+            'click',
+            () => void this.copyText(byId<HTMLInputElement>('result-url').value)
+        );
         byId('open-site').addEventListener('click', () => {
             const hash = byId('result-hash').textContent;
             if (hash) window.open(`${location.origin}/${hash}`, '_blank', 'noopener');
@@ -174,16 +179,33 @@ class PeerWeb {
 
     private async seedFiles(files: File[]): Promise<void> {
         if (!files.length) return;
+        setHidden('upload-result', true);
         setHidden('upload-progress', false);
-        byId('upload-progress-text').textContent = 'Creating torrent...';
+        this.updateSeedProgress({ phase: 'reading', done: 0, total: files.length });
         try {
-            const torrent = await this.torrents.seed(files);
-            this.showTorrentResult(torrent, byId('result-hash'), byId('result-url'), byId('upload-result'));
+            const torrent = await this.torrents.seed(files, (progress) => this.updateSeedProgress(progress));
+            this.showTorrentResult(torrent);
             setHidden('upload-result', false);
+            byId('upload-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (error) {
             this.toast.error(error instanceof Error ? error.message : String(error));
         } finally {
             setHidden('upload-progress', true);
+        }
+    }
+
+    private updateSeedProgress(progress: SeedProgress): void {
+        const bar = byId('upload-progress-bar');
+        const text = byId('upload-progress-text');
+        bar.classList.toggle('indeterminate', progress.phase !== 'reading');
+        if (progress.phase === 'reading') {
+            const percent = progress.total ? Math.round((progress.done / progress.total) * 40) : 0;
+            bar.style.width = `${percent}%`;
+            text.textContent = `Reading files ${progress.done}/${progress.total}...`;
+        } else {
+            bar.style.width = '';
+            text.textContent =
+                progress.phase === 'creating' ? 'Building torrent from your files...' : 'Publishing your link...';
         }
     }
 
@@ -193,23 +215,28 @@ class PeerWeb {
             const torrent = await new Promise<Torrent>((resolve, reject) => {
                 this.torrents.client.add(buffer, (ready) => resolve(ready)).on('error', reject);
             });
-            this.showTorrentResult(torrent, byId('result-hash'), byId('result-url'), byId('upload-result'));
+            this.showTorrentResult(torrent);
             setHidden('upload-result', false);
         } catch (error) {
             this.toast.error(`Could not open torrent: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
 
-    private showTorrentResult(
-        torrent: Torrent,
-        hashElement: HTMLElement,
-        urlElement: HTMLElement,
-        result: HTMLElement
-    ): void {
-        hashElement.textContent = torrent.infoHash;
-        urlElement.textContent = `${location.origin}/${torrent.infoHash}`;
-        result.classList.remove('hidden');
-        this.toast.success('Torrent created and seeding.');
+    private showTorrentResult(torrent: Torrent): void {
+        const shareUrl = `${location.origin}/${torrent.infoHash}`;
+        byId('result-hash').textContent = torrent.infoHash;
+        byId<HTMLInputElement>('result-url').value = shareUrl;
+        this.renderQr(shareUrl);
+        this.toast.success('Your site is live. Share the link or QR code.');
+    }
+
+    private renderQr(text: string): void {
+        const target = byId('qr-code');
+        target.replaceChildren();
+        const parsed = new DOMParser().parseFromString(qrSvg(text), 'image/svg+xml');
+        const svg = parsed.documentElement;
+        if (svg.nodeName.toLowerCase() !== 'svg') return;
+        target.append(document.importNode(svg, true));
     }
 
     private async copyText(text: string): Promise<void> {

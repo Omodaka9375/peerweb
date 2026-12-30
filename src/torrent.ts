@@ -14,6 +14,12 @@ function isIndexFile(file: TorrentFile): boolean {
     return filePath(file).toLowerCase().split('/').pop() === 'index.html';
 }
 
+export interface SeedProgress {
+    phase: 'reading' | 'creating' | 'publishing';
+    done: number;
+    total: number;
+}
+
 export class TorrentManager {
     readonly client = new WebTorrent({ dht: false });
     private activeLoad: ActiveLoad | null = null;
@@ -123,7 +129,7 @@ export class TorrentManager {
         if (!response.ok) throw new Error(`Could not register the torrent on the PeerWeb tracker (${response.status})`);
     }
 
-    async seed(files: File[]): Promise<Torrent> {
+    async seed(files: File[], onProgress?: (progress: SeedProgress) => void): Promise<Torrent> {
         if (!files.length) throw new Error('Select website files first.');
         if (
             !files.some(
@@ -132,13 +138,18 @@ export class TorrentManager {
         ) {
             throw new Error('The selected files must contain index.html.');
         }
+        let read = 0;
+        onProgress?.({ phase: 'reading', done: 0, total: files.length });
         const input = await Promise.all(
             files.map(async (file) => {
                 const data = new Uint8Array(await file.arrayBuffer()) as Uint8Array & { name: string };
                 data.name = file.webkitRelativePath || file.name;
+                read += 1;
+                onProgress?.({ phase: 'reading', done: read, total: files.length });
                 return data;
             })
         );
+        onProgress?.({ phase: 'creating', done: files.length, total: files.length });
         const totalSize = files.reduce((sum, file) => sum + file.size, 0);
         const options: TorrentOptions & { pieceLength: number } = {
             announce: [...TRACKERS],
@@ -148,6 +159,7 @@ export class TorrentManager {
         return new Promise((resolve, reject) => {
             try {
                 const torrent = this.client.seed(input, options, (ready) => {
+                    onProgress?.({ phase: 'publishing', done: files.length, total: files.length });
                     void this.registerTorrent(ready.infoHash)
                         .then(() => resolve(ready))
                         .catch(reject);

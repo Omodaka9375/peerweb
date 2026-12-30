@@ -69,6 +69,24 @@ export function torrentHashFromLocation(url: URL): string {
     return isValidTorrentHash(pathHash) ? pathHash.toLowerCase() : '';
 }
 
+export function hashFromUserInput(value: string): string {
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    if (isValidTorrentHash(trimmed)) return trimmed.toLowerCase();
+    try {
+        const fromUrl = torrentHashFromLocation(new URL(trimmed));
+        if (fromUrl) return fromUrl;
+    } catch {
+        // Not an absolute URL. Fall through to the pattern checks.
+    }
+    const queryMatch = /[?&]orc=([a-f0-9]{40})/i.exec(trimmed);
+    if (queryMatch?.[1]) return queryMatch[1].toLowerCase();
+    const embedded = /(?:^|[^a-z0-9])([a-f0-9]{40})(?:$|[^a-z0-9])/i.exec(trimmed);
+    if (embedded?.[1]) return embedded[1].toLowerCase();
+    const stripped = sanitizeHash(trimmed);
+    return isValidTorrentHash(stripped) ? stripped : '';
+}
+
 export function getContentType(filename: string): string {
     const extension = filename.split('.').pop()?.toLowerCase() ?? '';
     return MIME_TYPES[extension] ?? 'application/octet-stream';

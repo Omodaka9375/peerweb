@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#111111" />
+        <meta name="theme-color" content="#101013" />
         <meta
             name="description"
             content="PeerWeb: decentralized website hosting powered by WebTorrent. Share static sites directly, without intermediaries."
@@ -26,6 +26,8 @@
                     <span>PeerWeb</span>
                 </a>
                 <nav class="main-nav" aria-label="Main navigation">
+                    <a href="#load">Open</a>
+                    <a href="#create">Share</a>
                     <a href="#features">Features</a>
                     <a href="#how-it-works">How it works</a>
                     <a href="#security">Security</a>
@@ -67,7 +69,7 @@
                     <div class="peer-node peer-node-three"><span></span>Peer 03</div>
                     <div class="connection-line"></div>
                     <div class="hero-terminal">
-                        <span class="terminal-dot"></span><code>magnet:?xt=urn:btih:...</code><strong>Connected</strong>
+                        <span class="terminal-dot"></span><code>peerweb.network/9f2c...</code><strong>Connected</strong>
                     </div>
                 </div>
             </section>
@@ -75,26 +77,26 @@
             <section id="load" class="load-section" aria-labelledby="load-heading">
                 <div class="section-heading">
                     <p class="eyebrow">01 / Access</p>
-                    <h2 id="load-heading">Load a website</h2>
-                    <p>Enter a 40-character torrent info hash to connect directly to its peers.</p>
+                    <h2 id="load-heading">Open a shared site</h2>
+                    <p>Paste a PeerWeb link, or the short site code from the person who shared it.</p>
                 </div>
                 <div class="load-panel">
-                    <label for="hash-input">Torrent info hash</label>
+                    <label for="hash-input">PeerWeb link or site code</label>
                     <div class="hash-controls">
                         <input
                             id="hash-input"
                             type="text"
                             autocomplete="off"
                             spellcheck="false"
-                            placeholder="Paste torrent info hash"
+                            placeholder="https://peerweb.network/9f2c... or the 40-character code"
                             class="hash-input"
                         />
                         <button id="load-site" class="btn btn-primary" type="button">
-                            Load site <span aria-hidden="true">→</span>
+                            Open site <span aria-hidden="true">→</span>
                         </button>
                     </div>
                     <div class="action-row">
-                        <a id="create-torrent" class="btn btn-secondary" href="#create">Create torrent</a>
+                        <a id="create-torrent" class="btn btn-secondary" href="#create">Share a site</a>
                         <button id="clear-cache" class="btn btn-text" type="button">Clear cache</button>
                     </div>
                 </div>
@@ -130,27 +132,23 @@
             <section id="how-it-works" class="content-section how-section" aria-labelledby="how-heading">
                 <div class="section-heading">
                     <p class="eyebrow">03 / Process</p>
-                    <h2 id="how-heading">From hash to host, in three steps</h2>
+                    <h2 id="how-heading">From folder to link, in three steps</h2>
                 </div>
                 <ol class="steps-list">
                     <li>
                         <span>01</span>
                         <div>
-                            <h3>Share a torrent</h3>
+                            <h3>Pick your site</h3>
                             <p>
-                                A creator selects a static site with an index.html file. WebTorrent packages it for
-                                peers.
+                                Choose a folder that holds an index.html file. PeerWeb turns it into a shareable site.
                             </p>
                         </div>
                     </li>
                     <li>
                         <span>02</span>
                         <div>
-                            <h3>Connect directly</h3>
-                            <p>
-                                Another peer enters the info hash. Your browser finds peers and starts downloading
-                                resources.
-                            </p>
+                            <h3>Share the link</h3>
+                            <p>Send the PeerWeb link or let people scan the QR code. No account, no upload server.</p>
                         </div>
                     </li>
                     <li>
@@ -184,10 +182,10 @@
                     <h2 id="faq-heading">Frequently asked</h2>
                 </div>
                 <details open>
-                    <summary>What is a torrent info hash?</summary>
+                    <summary>How do I open someone else's site?</summary>
                     <p>
-                        A 40-character hexadecimal identifier for a WebTorrent. Paste it into the load field to connect
-                        to that site.
+                        Open the link they shared, or scan their QR code. Each site also has a 40-character code, so you
+                        can paste that into the load field if you only got the code.
                     </p>
                 </details>
                 <details>
@@ -211,7 +209,7 @@
             <div class="section-heading">
                 <p class="eyebrow">06 / Share</p>
                 <h2 id="create-site-heading">Create and share a site</h2>
-                <p>Drop a website folder or select its files. The site must contain an index.html file.</p>
+                <p>Pick the folder that holds your index.html. You get a link and a QR code to share right away.</p>
             </div>
             <div id="drop-zone" class="drop-zone">
                 <span>Drop website files here, or choose a folder to get started.</span>
@@ -219,6 +217,38 @@
             </div>
             <input type="file" id="folder-input" webkitdirectory style="display: none" />
             <p class="drop-zone-help">You can also drop a .torrent file to view an existing site.</p>
+            <div id="upload-progress" class="upload-progress hidden" role="status" aria-live="polite">
+                <div class="upload-progress-row">
+                    <span class="upload-spinner" aria-hidden="true"></span>
+                    <strong id="upload-progress-text">Reading files...</strong>
+                </div>
+                <div class="progress-container"><div id="upload-progress-bar" class="progress-bar"></div></div>
+                <p class="upload-progress-note">Keep this tab open. Your browser is the host while it stays open.</p>
+            </div>
+            <section id="upload-result" class="upload-result hidden" aria-label="Created site">
+                <div class="share-card">
+                    <div class="share-copy">
+                        <p class="share-eyebrow">Your site is live</p>
+                        <label class="share-label" for="result-url">Share this link</label>
+                        <div class="share-link-row">
+                            <input id="result-url" class="share-link" type="text" readonly value="" />
+                            <button id="copy-link" class="btn btn-primary" type="button">Copy link</button>
+                        </div>
+                        <div class="share-actions">
+                            <button id="open-site" class="btn btn-secondary" type="button">Open my site</button
+                            ><span class="share-hint">Send the link, or let people scan the QR code.</span>
+                        </div>
+                        <details class="share-details">
+                            <summary>Advanced: site code</summary>
+                            <p>Only needed when a link cannot be sent. <code id="result-hash"></code></p>
+                        </details>
+                    </div>
+                    <figure class="qr-figure">
+                        <div id="qr-code" class="qr-code" aria-label="QR code for your site link"></div>
+                        <figcaption>Scan to open on a phone</figcaption>
+                    </figure>
+                </div>
+            </section>
         </section>
 
         <footer class="site-footer">
@@ -237,7 +267,7 @@
         <section id="site-viewer" class="site-viewer hidden" aria-label="Website viewer">
             <div class="viewer-toolbar">
                 <button id="back-to-peerweb" class="btn btn-secondary" type="button">← Back to PeerWeb</button
-                ><span><code id="current-hash"></code> <span id="cache-status"></span></span>
+                ><span class="viewer-meta"><span id="cache-status"></span></span>
             </div>
             <iframe
                 id="site-frame"
@@ -256,15 +286,6 @@
             </div>
         </div>
         <div id="toast-container" class="toast-container" aria-live="polite"></div>
-        <section id="upload-result" class="upload-result hidden" aria-label="Created torrent">
-            <p><strong>Hash:</strong> <code id="result-hash"></code></p>
-            <p><strong>PeerWeb URL:</strong> <code id="result-url"></code></p>
-            <button id="open-site" class="btn btn-primary" type="button">Open Site</button
-            ><button id="copy-link" class="btn btn-secondary" type="button">Copy Link</button>
-        </section>
-        <div id="upload-progress" class="upload-progress hidden" role="status">
-            <div id="upload-progress-text" class="progress-text">Processing files...</div>
-        </div>
         <div id="debug-panel" class="debug-panel hidden">
             <button id="close-debug" class="close-btn" type="button" aria-label="Close debug panel">×</button>
             <div id="debug-content" class="debug-content"></div>
