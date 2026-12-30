@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+    isLowMemoryDevice,
     isValidTorrentHash,
     normalizeRequestedPath,
     parseByteRange,
+    planRangeResponse,
+    publishSizeIssue,
     sanitizeHash,
+    shouldStreamFile,
     torrentHashFromLocation,
     virtualResourceUrl
 } from '../../src/utils';
@@ -47,5 +51,36 @@ describe('HTTP byte ranges', () => {
         expect(parseByteRange('bytes=8-99', 10)).toEqual({ start: 8, end: 9 });
         expect(parseByteRange('bytes=10-20', 10)).toBe('invalid');
         expect(parseByteRange('bytes=-0', 10)).toBe('invalid');
+    });
+
+    it('plans capped range responses and full reads', () => {
+        expect(planRangeResponse(10, null, 4)).toEqual({ start: 0, end: 9, partial: false });
+        expect(planRangeResponse(10_000_000, 'bytes=0-', 4_000_000)).toEqual({
+            start: 0,
+            end: 3_999_999,
+            partial: true
+        });
+        expect(planRangeResponse(10, 'bytes=20-30', 4)).toBe('invalid');
+    });
+});
+
+describe('streaming and size limits', () => {
+    it('streams media, large assets, and leaves small text inline', () => {
+        expect(shouldStreamFile('index.html', 500_000)).toBe(false);
+        expect(shouldStreamFile('css/site.css', 40_000)).toBe(false);
+        expect(shouldStreamFile('video/open.mp4', 1_000)).toBe(true);
+        expect(shouldStreamFile('images/hero.png', 3_000_000)).toBe(true);
+    });
+
+    it('classifies publish size issues', () => {
+        expect(publishSizeIssue(10 * 1024 * 1024)).toBe('ok');
+        expect(publishSizeIssue(80 * 1024 * 1024)).toBe('warn');
+        expect(publishSizeIssue(600 * 1024 * 1024)).toBe('too-large');
+    });
+
+    it('detects low memory devices', () => {
+        expect(isLowMemoryDevice({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)' })).toBe(true);
+        expect(isLowMemoryDevice({ userAgent: 'Mozilla/5.0 (Windows NT 10.0)', deviceMemory: 2 })).toBe(true);
+        expect(isLowMemoryDevice({ userAgent: 'Mozilla/5.0 (Windows NT 10.0)', deviceMemory: 8 })).toBe(false);
     });
 });

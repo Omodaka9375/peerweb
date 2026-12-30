@@ -1,12 +1,12 @@
 import './browser-globals';
 import { PeerWebCache } from './cache';
 import { renderSiteDocument } from './html';
-import { SITE_PATH_PREFIX } from './config';
+import { PEERWEB_CONFIG, SITE_PATH_PREFIX } from './config';
 import { PeerWebLogger } from './logger';
 import { TorrentManager } from './torrent';
 import { ToastNotification } from './toast';
 import type { ResourceRequestMessage, ResourceResponseMessage, SiteData } from './types';
-import { hashFromUserInput, formatBytes, torrentHashFromLocation } from './utils';
+import { hashFromUserInput, formatBytes, planRangeResponse, publishSizeIssue, torrentHashFromLocation } from './utils';
 import { qrSvg } from './qr';
 import type { SeedProgress } from './torrent';
 import type { Torrent } from 'webtorrent';
@@ -43,7 +43,8 @@ class PeerWeb {
             this.cache,
             (torrent) => this.updateProgress(torrent),
             (siteData, hash) => this.displaySite(siteData, hash),
-            (message) => this.showError(message)
+            (message) => this.showError(message),
+            (message) => this.toast.warning(message)
         );
         this.logger.setDebug(new URLSearchParams(location.search).get('debug') === 'true');
         this.bindEvents();
@@ -75,25 +76,49 @@ class PeerWeb {
                 return;
             const data = event.data as Partial<ResourceRequestMessage> | null;
             if (!data || data.type !== 'RESOURCE_REQUEST' || !data.requestId || !data.url || !data.filePath) return;
-            this.handleResourceRequest(data as ResourceRequestMessage);
+            void this.handleResourceRequest(data as ResourceRequestMessage);
         });
     }
 
-    private handleResourceRequest(request: ResourceRequestMessage): void {
+    private async handleResourceRequest(request: ResourceRequestMessage): Promise<void> {
+        const worker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
+        if (!worker) return;
         const file = this.currentSiteData?.[request.filePath];
-        const responseData = file ? file.content.slice(0) : null;
-        const message: ResourceResponseMessage = {
-            type: 'RESOURCE_RESPONSE',
+        const base = {
+            type: 'RESOURCE_RESPONSE' as const,
             requestId: request.requestId,
             url: request.url,
-            data: responseData,
             contentType: file?.type ?? 'application/octet-stream',
             isNavigation: request.isNavigation
         };
-        const worker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
-        if (!worker) return;
-        if (responseData) worker.postMessage(message, [responseData]);
-        else worker.postMessage(message);
+        if (!file) {
+            worker.postMessage({ ...base, data: null, status: 404, range: null, totalSize: 0 });
+            return;
+        }
+        const totalSize = file.size;
+        const plan = planRangeResponse(totalSize, request.range, PEERWEB_CONFIG.maxRangeResponseBytes);
+        if (plan === 'invalid') {
+            worker.postMessage({ ...base, data: null, status: 416, range: null, totalSize });
+            return;
+        }
+        let data: ArrayBuffer | null;
+        if (file.content) {
+            data = plan.end >= plan.start ? file.content.slice(plan.start, plan.end + 1) : null;
+        } else {
+            data = await this.torrents.readRange(request.filePath, plan.start, plan.end);
+        }
+        if (!data) {
+            worker.postMessage({ ...base, data: null, status: 404, range: null, totalSize });
+            return;
+        }
+        const message: ResourceResponseMessage = {
+            ...base,
+            data,
+            status: plan.partial ? 206 : 200,
+            range: plan.partial ? { start: plan.start, end: plan.end, total: totalSize } : null,
+            totalSize
+        };
+        worker.postMessage(message, [data]);
     }
 
     private async loadSite(rawInput: string): Promise<void> {
@@ -204,6 +229,12 @@ class PeerWeb {
 
     private async seedFiles(files: File[]): Promise<void> {
         if (!files.length) return;
+        const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+        if (publishSizeIssue(totalBytes) === 'warn') {
+            this.toast.warning(
+                `This site is ${formatBytes(totalBytes)}. Visitors on phones may run out of memory loading sites this large.`
+            );
+        }
         setHidden('upload-result', true);
         setHidden('upload-progress', false);
         this.updateSeedProgress({ phase: 'reading', done: 0, total: files.length });

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import type { PendingResource, ResourceRequestMessage, WorkerMessage } from './types';
+import type { PendingResource, ResourceRequestMessage, ResourceResponseMessage, WorkerMessage } from './types';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -34,26 +34,45 @@ function parseRange(rangeHeader: string | null, fileSize: number): { start: numb
     return { start, end };
 }
 
-function responseForRange(bytes: Uint8Array, contentType: string, rangeHeader: string | null): Response {
-    const range = parseRange(rangeHeader, bytes.byteLength);
-    const headers = new Headers({
+function baseHeaders(contentType: string): Headers {
+    return new Headers({
         'Content-Type': contentType || 'application/octet-stream',
         'Accept-Ranges': 'bytes',
         'Access-Control-Allow-Origin': '*',
         'X-Content-Type-Options': 'nosniff'
     });
-    if (range === 'invalid') {
-        headers.set('Content-Range', `bytes */${bytes.byteLength}`);
+}
+
+function responseForMessage(message: ResourceResponseMessage, rangeHeader: string | null): Response {
+    const headers = baseHeaders(message.contentType);
+    if (message.status === 416) {
+        headers.set('Content-Range', `bytes */${message.totalSize}`);
         return new Response(null, { status: 416, headers });
     }
-    if (!range) {
-        headers.set('Content-Length', String(bytes.byteLength));
-        return new Response(bytes.slice().buffer as ArrayBuffer, { status: 200, headers });
+    if (message.status === 404 || !message.data || message.data.byteLength === 0) {
+        return textResponse('Not found', 404);
     }
-    const chunk = bytes.slice(range.start, range.end + 1);
-    headers.set('Content-Length', String(chunk.byteLength));
-    headers.set('Content-Range', `bytes ${range.start}-${range.end}/${bytes.byteLength}`);
-    return new Response(chunk.slice().buffer as ArrayBuffer, { status: 206, headers });
+    if (message.status === 206 && message.range) {
+        const { start, end, total } = message.range;
+        headers.set('Content-Length', String(message.data.byteLength));
+        headers.set('Content-Range', `bytes ${start}-${end}/${total}`);
+        return new Response(message.data, { status: 206, headers });
+    }
+    if (rangeHeader) {
+        const parsed = parseRange(rangeHeader, message.data.byteLength);
+        if (parsed === 'invalid') {
+            headers.set('Content-Range', `bytes */${message.data.byteLength}`);
+            return new Response(null, { status: 416, headers });
+        }
+        if (parsed) {
+            const chunk = new Uint8Array(message.data, parsed.start, parsed.end - parsed.start + 1);
+            headers.set('Content-Length', String(chunk.byteLength));
+            headers.set('Content-Range', `bytes ${parsed.start}-${parsed.end}/${message.data.byteLength}`);
+            return new Response(chunk, { status: 206, headers });
+        }
+    }
+    headers.set('Content-Length', String(message.data.byteLength));
+    return new Response(message.data, { status: 200, headers });
 }
 
 function normalizeFilePath(filePath: string): string {
@@ -149,11 +168,7 @@ self.addEventListener('message', (event) => {
             const pending = pendingRequests.get(message.requestId);
             if (!pending) break;
             pendingRequests.delete(message.requestId);
-            if (!message.data || message.data.byteLength === 0) {
-                pending.resolve(textResponse('Not found', 404));
-                break;
-            }
-            pending.resolve(responseForRange(new Uint8Array(message.data), message.contentType, pending.range));
+            pending.resolve(responseForMessage(message, pending.range));
             break;
         }
     }

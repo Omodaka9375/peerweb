@@ -1,7 +1,7 @@
 import type { Torrent, TorrentFile } from 'webtorrent';
 
 export interface SiteFile {
-    content: ArrayBuffer;
+    content: ArrayBuffer | null;
     type: string;
     isText: boolean;
     isMedia: boolean;
@@ -27,6 +27,12 @@ export interface ResourceRequestMessage {
     isNavigation: boolean;
 }
 
+export interface ResourceResponseRange {
+    start: number;
+    end: number;
+    total: number;
+}
+
 export interface ResourceResponseMessage {
     type: 'RESOURCE_RESPONSE';
     requestId: string;
@@ -34,6 +40,9 @@ export interface ResourceResponseMessage {
     data: ArrayBuffer | null;
     contentType: string;
     isNavigation: boolean;
+    status: 200 | 206 | 404 | 416;
+    range: ResourceResponseRange | null;
+    totalSize: number;
 }
 
 export interface SiteReadyMessage {

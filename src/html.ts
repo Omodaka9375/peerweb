@@ -142,7 +142,8 @@ export function processHtmlForPeerWeb(html: string, indexFileName: string, hash:
 export function renderSiteDocument(siteData: SiteData, hash: string): string {
     const indexPath = Object.keys(siteData).find((path) => /(?:^|\/)index\.html?$/i.test(path));
     const indexFile = indexPath ? siteData[indexPath] : undefined;
-    if (!indexPath || !indexFile) return '<!doctype html><title>Site not found</title><h1>No index.html</h1>';
+    if (!indexPath || !indexFile || !indexFile.content)
+        return '<!doctype html><title>Site not found</title><h1>No index.html</h1>';
     const processed = processHtmlForPeerWeb(decoder.decode(indexFile.content), indexPath, hash);
     const document = new DOMParser().parseFromString(processed, 'text/html');
     const prefix = `/peerweb-site/${hash}/`;
@@ -159,6 +160,7 @@ export function renderSiteDocument(siteData: SiteData, hash: string): string {
             link.remove();
             continue;
         }
+        if (!file.content) continue;
         const style = document.createElement('style');
         style.textContent = decoder.decode(file.content);
         link.replaceWith(style);

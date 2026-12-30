@@ -229,7 +229,7 @@ Sites remain available as long as at least one peer is seeding them. Browser-bas
 Yes. Publish the updated files as a new torrent and share the new info hash.
 
 **Is there a file size limit?**
-There is no application-enforced size limit for downloads, but large sites may load slowly or depend on better peer availability.
+Publishing a site above 50 MB shows a warning, and above 512 MB PeerWeb refuses to publish. Small text assets are kept in memory; media files and assets over 2 MB are streamed from the torrent on demand and served in byte-range chunks of up to 4 MB. On phones, sites above 25 MB show a memory warning before loading, and sites above 200 MB warn on desktop.
 
 **Can I use a custom domain?**
 Yes. Deploy PeerWeb on your own domain, update the tracker URL in `src/config.ts`, and allow your origin in the tracker's `origin allowlist` if you run your own tracker. Service workers and secure contexts require HTTPS in production.

@@ -186,3 +186,47 @@ export function calculateOptimalPieceLength(totalSize: number): number {
     if (totalSize < PEERWEB_CONFIG.pieceSize1GB) return PEERWEB_CONFIG.pieceSize256KB;
     return PEERWEB_CONFIG.pieceSize1MB;
 }
+
+export interface RangeResponsePlan {
+    start: number;
+    end: number;
+    partial: boolean;
+}
+
+export function planRangeResponse(
+    totalSize: number,
+    rangeHeader: string | null,
+    maxBytes: number
+): RangeResponsePlan | 'invalid' {
+    const parsed = parseByteRange(rangeHeader, totalSize);
+    if (parsed === 'invalid') return 'invalid';
+    if (!parsed) return { start: 0, end: totalSize - 1, partial: false };
+    const cappedEnd = Math.min(parsed.end, parsed.start + maxBytes - 1);
+    return { start: parsed.start, end: Math.min(cappedEnd, totalSize - 1), partial: true };
+}
+
+export function shouldStreamFile(filename: string, size: number): boolean {
+    if (isMediaFile(filename)) return true;
+    const base = filename.toLowerCase().split('/').pop() ?? '';
+    if (base === 'index.html' || base === 'index.htm') return false;
+    return size > PEERWEB_CONFIG.inlineFileLimitBytes;
+}
+
+export function publishSizeIssue(totalBytes: number): 'ok' | 'warn' | 'too-large' {
+    if (totalBytes > PEERWEB_CONFIG.publishMaxBytes) return 'too-large';
+    if (totalBytes > PEERWEB_CONFIG.publishWarnBytes) return 'warn';
+    return 'ok';
+}
+
+export function isLowMemoryDevice(
+    environment: { deviceMemory?: number | undefined; userAgent?: string | undefined } = {}
+): boolean {
+    const userAgent = environment.userAgent ?? (typeof navigator === 'undefined' ? '' : (navigator.userAgent ?? ''));
+    if (/iP(hone|ad|od)/i.test(userAgent)) return true;
+    const deviceMemory =
+        environment.deviceMemory ??
+        (typeof navigator === 'undefined'
+            ? undefined
+            : (navigator as Navigator & { deviceMemory?: number }).deviceMemory);
+    return typeof deviceMemory === 'number' && deviceMemory <= 4;
+}

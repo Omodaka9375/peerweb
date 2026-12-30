@@ -30,7 +30,13 @@ export const PEERWEB_CONFIG = {
     pieceSize16KB: 16 * 1024,
     pieceSize32KB: 32 * 1024,
     pieceSize256KB: 256 * 1024,
-    pieceSize1MB: 1024 * 1024
+    pieceSize1MB: 1024 * 1024,
+    maxRangeResponseBytes: 4 * 1024 * 1024,
+    inlineFileLimitBytes: 2 * 1024 * 1024,
+    publishWarnBytes: 50 * 1024 * 1024,
+    publishMaxBytes: 512 * 1024 * 1024,
+    viewWarnBytesLowMemory: 25 * 1024 * 1024,
+    viewWarnBytesDefault: 200 * 1024 * 1024
 } as const;
 
 export const TRACKERS = ['wss://peerweb.network/tracker'] as const;

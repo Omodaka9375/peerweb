@@ -1,10 +1,20 @@
 import WebTorrent, { type Torrent, type TorrentFile, type TorrentOptions } from 'webtorrent';
-import MemoryChunkStore from 'memory-chunk-store';
 import { PeerWebCache } from './cache';
 import { fileFromBuffer, sanitizeSite } from './html';
 import type { ActiveLoad, SiteData } from './types';
-import { calculateOptimalPieceLength, isValidTorrentHash, sanitizeHash } from './utils';
-import { TRACKERS } from './config';
+import {
+    calculateOptimalPieceLength,
+    formatBytes,
+    getContentType,
+    isLowMemoryDevice,
+    isMediaFile,
+    isTextFile,
+    isValidTorrentHash,
+    publishSizeIssue,
+    sanitizeHash,
+    shouldStreamFile
+} from './utils';
+import { PEERWEB_CONFIG, TRACKERS } from './config';
 
 function filePath(file: TorrentFile): string {
     return (file.path || file.name).replaceAll('\\', '/');
@@ -24,12 +34,14 @@ export class TorrentManager {
     readonly client = new WebTorrent({ dht: false });
     private activeLoad: ActiveLoad | null = null;
     private generation = 0;
+    private torrentFiles: Map<string, TorrentFile> | null = null;
 
     constructor(
         private readonly cache: PeerWebCache,
         private readonly onProgress: (torrent: Torrent) => void,
         private readonly onDisplay: (siteData: SiteData, hash: string, fromCache: boolean) => void,
-        private readonly onError: (message: string) => void
+        private readonly onError: (message: string) => void,
+        private readonly onWarning: (message: string) => void
     ) {
         this.client.on('error', (error) => {
             if (error instanceof Error) this.onError(error.message);
@@ -44,6 +56,7 @@ export class TorrentManager {
         }
         const generation = ++this.generation;
         if (this.activeLoad?.torrent) await this.client.remove(this.activeLoad.torrent.infoHash).catch(() => undefined);
+        this.torrentFiles = null;
         const cached = await this.cache.get(hash);
         if (generation !== this.generation) return;
         if (cached) {
@@ -63,6 +76,14 @@ export class TorrentManager {
                 this.onError('This torrent does not contain an index.html file.');
                 return;
             }
+            const limit = isLowMemoryDevice()
+                ? PEERWEB_CONFIG.viewWarnBytesLowMemory
+                : PEERWEB_CONFIG.viewWarnBytesDefault;
+            if (torrent.length > limit) {
+                this.onWarning(
+                    `This site is ${formatBytes(torrent.length)}. It may run out of memory on this device; close other tabs if loading fails.`
+                );
+            }
             torrent.files.forEach((file: TorrentFile) => file.select());
             this.onProgress(torrent);
         });
@@ -75,6 +96,20 @@ export class TorrentManager {
         this.onProgress(torrent);
     }
 
+    async readRange(path: string, start: number, end: number): Promise<ArrayBuffer | null> {
+        const file = this.torrentFiles?.get(path);
+        if (!file) return null;
+        const clampedStart = Math.max(0, start);
+        const clampedEnd = Math.min(end, file.length - 1);
+        if (clampedEnd < clampedStart) return null;
+        try {
+            return await file.arrayBuffer({ start: clampedStart, end: clampedEnd });
+        } catch (error) {
+            console.warn(`[PeerWeb] Could not read ${path}:`, error);
+            return null;
+        }
+    }
+
     private async processTorrent(load: ActiveLoad): Promise<void> {
         if (load.processing || this.activeLoad !== load || !load.torrent) return;
         const torrent = load.torrent;
@@ -84,18 +119,30 @@ export class TorrentManager {
         }
         load.processing = true;
         const files: SiteData = {};
+        const fileMap = new Map<string, TorrentFile>();
         const failedFiles: string[] = [];
         for (const file of torrent.files) {
             if (this.activeLoad !== load) return;
+            const path = filePath(file);
+            const segments = path.split('/');
+            const relativePath =
+                segments.length > 1 && segments[0] === torrent.name
+                    ? segments.slice(1).join('/') || segments.at(-1)!
+                    : path;
+            if (shouldStreamFile(relativePath, file.length)) {
+                files[relativePath] = {
+                    content: null,
+                    type: getContentType(relativePath),
+                    isText: isTextFile(relativePath),
+                    isMedia: isMediaFile(relativePath),
+                    size: file.length
+                };
+                fileMap.set(relativePath, file);
+                continue;
+            }
             try {
                 const buffer = await file.arrayBuffer();
                 if (this.activeLoad !== load) return;
-                const path = filePath(file);
-                const segments = path.split('/');
-                const relativePath =
-                    segments.length > 1 && segments[0] === torrent.name
-                        ? segments.slice(1).join('/') || segments.at(-1)!
-                        : path;
                 files[relativePath] = fileFromBuffer(relativePath, buffer);
             } catch (error) {
                 failedFiles.push(filePath(file));
@@ -111,13 +158,18 @@ export class TorrentManager {
         }
         const safeFiles = sanitizeSite(files, load.hash);
         const cacheable =
-            Object.values(safeFiles).every((file) => !file.isMedia) &&
+            Object.values(safeFiles).every((file) => file.content !== null && !file.isMedia) &&
             Object.values(safeFiles).reduce((sum, file) => sum + file.size, 0) <= 5 * 1024 * 1024;
         if (cacheable && this.activeLoad === load) await this.cache.set(load.hash, safeFiles);
         if (this.activeLoad !== load) return;
+        this.torrentFiles = fileMap.size > 0 ? fileMap : null;
         load.displayed = true;
         this.onDisplay(safeFiles, load.hash, false);
         this.onProgress(torrent);
+        if (fileMap.size === 0) {
+            load.torrent = null;
+            void this.client.remove(torrent.infoHash).catch(() => undefined);
+        }
     }
 
     private async registerTorrent(hash: string): Promise<void> {
@@ -138,6 +190,12 @@ export class TorrentManager {
         ) {
             throw new Error('The selected files must contain index.html.');
         }
+        const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+        if (publishSizeIssue(totalSize) === 'too-large') {
+            throw new Error(
+                `This site is ${formatBytes(totalSize)}. PeerWeb can publish up to ${formatBytes(PEERWEB_CONFIG.publishMaxBytes)} in one site.`
+            );
+        }
         let read = 0;
         onProgress?.({ phase: 'reading', done: 0, total: files.length });
         const input = await Promise.all(
@@ -150,7 +208,6 @@ export class TorrentManager {
             })
         );
         onProgress?.({ phase: 'creating', done: files.length, total: files.length });
-        const totalSize = files.reduce((sum, file) => sum + file.size, 0);
         const options: TorrentOptions & { pieceLength: number } = {
             announce: [...TRACKERS],
             createdBy: 'PeerWeb',

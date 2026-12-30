@@ -33,6 +33,8 @@ describe('HTML processing', () => {
             'index.html': { content: buffer, type: 'text/html', isText: true, isMedia: false, size: buffer.byteLength }
         };
         const result = sanitizeSite(site, hash);
-        expect(new TextDecoder().decode(result['index.html']?.content)).toContain('<h1>Hello</h1>');
+        const content = result['index.html']?.content;
+        expect(content).not.toBeNull();
+        expect(new TextDecoder().decode(content ?? new ArrayBuffer(0))).toContain('<h1>Hello</h1>');
     });
 });
