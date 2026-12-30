@@ -312,7 +312,40 @@ button:disabled {
     inset: 20% 12%;
     border: 1px dashed #35353f;
     border-radius: 50%;
-    transform: rotate(-15deg);
+}
+@keyframes peer-orbit {
+    from {
+        offset-distance: 0%;
+    }
+    to {
+        offset-distance: 100%;
+    }
+}
+@supports (offset-path: ellipse(38% 30% at 50% 50%)) {
+    @media (prefers-reduced-motion: no-preference) {
+        .peer-node {
+            top: 0;
+            right: auto;
+            bottom: auto;
+            left: 0;
+            offset-path: ellipse(38% 30% at 50% 50%);
+            offset-anchor: center;
+            offset-rotate: 0deg;
+            animation: peer-orbit linear infinite;
+        }
+        .peer-node-one {
+            animation-duration: 22s;
+            animation-delay: -2s;
+        }
+        .peer-node-two {
+            animation-duration: 26s;
+            animation-delay: -13s;
+        }
+        .peer-node-three {
+            animation-duration: 30s;
+            animation-delay: -19s;
+        }
+    }
 }
 .hero-terminal {
     position: absolute;
