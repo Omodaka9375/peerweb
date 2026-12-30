@@ -127,16 +127,6 @@ class PeerWeb {
         byId('site-viewer').dataset.hash = hash;
     }
 
-    private showMainContent(): void {
-        setHidden('site-viewer', true);
-        setHidden('main-content', false);
-        byId<HTMLIFrameElement>('site-frame').src = 'about:blank';
-        this.currentSiteData = null;
-        const worker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
-        worker?.postMessage({ type: 'SITE_UNLOADED' });
-        history.replaceState(null, '', location.pathname);
-    }
-
     private startPeerOrbit(): void {
         const visual = document.querySelector<HTMLElement>('.hero-visual');
         const peers = Array.from(document.querySelectorAll<HTMLElement>('.hero-visual .peer-node'));
@@ -181,12 +171,6 @@ class PeerWeb {
         byId<HTMLInputElement>('hash-input').addEventListener('keydown', (event) => {
             if (event.key === 'Enter' && byId<HTMLInputElement>('hash-input').value.trim()) {
                 void this.loadSite(byId<HTMLInputElement>('hash-input').value);
-            }
-        });
-        byId('back-to-peerweb').addEventListener('click', () => this.showMainContent());
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !byId('site-viewer').classList.contains('hidden')) {
-                this.showMainContent();
             }
         });
         byId('clear-cache').addEventListener('click', () => void this.clearCache());

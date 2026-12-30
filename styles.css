@@ -565,37 +565,6 @@ button:disabled {
     border: 0;
     background: white;
 }
-.viewer-exit {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    z-index: 1;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    background: #101013e6;
-    color: var(--ink);
-    font-size: 0.75rem;
-    font-weight: 600;
-    opacity: 0;
-    transition:
-        opacity 0.15s,
-        color 0.15s,
-        border-color 0.15s;
-}
-.site-viewer:hover .viewer-exit,
-.viewer-exit:focus-visible {
-    opacity: 1;
-}
-.viewer-exit:hover {
-    border-color: var(--accent);
-    color: var(--accent-strong);
-}
-@media (hover: none) {
-    .viewer-exit {
-        opacity: 1;
-    }
-}
 .loading-overlay {
     position: fixed;
     inset: 0;
