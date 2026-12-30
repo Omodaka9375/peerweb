@@ -4,18 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
     {
-        ignores: [
-            'dist/**',
-            'node_modules/**',
-            'scripts/**/*.min.js',
-            'peerweb.js',
-            'peerweb.min.js',
-            'peerweb-sw.js',
-            'types.d.ts',
-            'examples/**',
-            'coverage/**',
-            'test-results/**'
-        ]
+        ignores: ['dist/**', 'node_modules/**', 'server/**', 'examples/**', 'coverage/**', 'test-results/**']
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,

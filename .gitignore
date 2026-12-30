@@ -7,3 +7,4 @@ playwright-report/
 .DS_Store
 .wt-tracker-inspect/
 .bittorrent-tracker-inspect/
+server/

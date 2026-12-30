@@ -159,7 +159,6 @@ peerweb/
 |   |-- serve-dist.mjs     Local static-file server
 |   |-- og-capture.mjs     OG image screenshot capture
 |   `-- og-template.html   OG image layout
-|-- server/      VPS deploy config and WebTorrent tracker
 `-- dist/                   Production output
 ```
 
