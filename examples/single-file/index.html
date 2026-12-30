@@ -1,53 +1,53 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Single-file Example</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        min-height: 100vh;
-        background: #111827;
-        color: #e5e7eb;
-      }
-      .card {
-        background: #1f2937;
-        padding: 2rem;
-        border-radius: 1rem;
-        text-align: center;
-      }
-      button {
-        margin-top: 1rem;
-        padding: 0.5rem 1rem;
-        border: none;
-        border-radius: 0.5rem;
-        background: #3b82f6;
-        color: white;
-        cursor: pointer;
-        font-size: 1rem;
-      }
-      button:hover {
-        background: #2563eb;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <h1>Single-file website</h1>
-      <p>This page has CSS and JS inline.</p>
-      <button id="counter">Clicked 0 times</button>
-    </div>
-    <script>
-      let count = 0;
-      const button = document.getElementById('counter');
-      button.addEventListener('click', () => {
-        count += 1;
-        button.textContent = `Clicked ${count} times`;
-      });
-    </script>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Single-file Example</title>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                margin: 0;
+                display: grid;
+                place-items: center;
+                min-height: 100vh;
+                background: #111827;
+                color: #e5e7eb;
+            }
+            .card {
+                background: #1f2937;
+                padding: 2rem;
+                border-radius: 1rem;
+                text-align: center;
+            }
+            button {
+                margin-top: 1rem;
+                padding: 0.5rem 1rem;
+                border: none;
+                border-radius: 0.5rem;
+                background: #3b82f6;
+                color: white;
+                cursor: pointer;
+                font-size: 1rem;
+            }
+            button:hover {
+                background: #2563eb;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>Single-file website</h1>
+            <p>This page has CSS and JS inline.</p>
+            <button id="counter">Clicked 0 times</button>
+        </div>
+        <script>
+            let count = 0;
+            const button = document.getElementById('counter');
+            button.addEventListener('click', () => {
+                count += 1;
+                button.textContent = `Clicked ${count} times`;
+            });
+        </script>
+    </body>
 </html>

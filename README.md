@@ -2,6 +2,8 @@
 
 **Decentralized website hosting powered by WebTorrent.**
 
+Current release: **v2.0.0**
+
 [PeerWeb](https://peerweb.network/) allows people to publish static websites through peer-to-peer networks. Website files are shared as torrents and loaded directly from peers, without a central hosting server or hosting fees.
 
 > **Availability requires peers.** A website remains available only while at least one peer is seeding it. Keep the publishing tab open to help share the site.
