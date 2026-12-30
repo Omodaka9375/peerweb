@@ -42,7 +42,7 @@ class PeerWeb {
         this.torrents = new TorrentManager(
             this.cache,
             (torrent) => this.updateProgress(torrent),
-            (siteData, hash, fromCache) => this.displaySite(siteData, hash, fromCache),
+            (siteData, hash) => this.displaySite(siteData, hash),
             (message) => this.showError(message)
         );
         this.logger.setDebug(new URLSearchParams(location.search).get('debug') === 'true');
@@ -110,7 +110,7 @@ class PeerWeb {
         await this.torrents.loadSite(hash);
     }
 
-    private displaySite(siteData: SiteData, hash: string, fromCache: boolean): void {
+    private displaySite(siteData: SiteData, hash: string): void {
         this.currentSiteData = siteData;
         setHidden('loading-overlay', true);
         setHidden('site-viewer', false);
@@ -124,7 +124,6 @@ class PeerWeb {
         });
         const frame = byId<HTMLIFrameElement>('site-frame');
         frame.srcdoc = renderSiteDocument(siteData, hash);
-        byId('cache-status').textContent = fromCache ? 'Cached site' : 'Downloaded site';
         byId('site-viewer').dataset.hash = hash;
     }
 
@@ -149,9 +148,7 @@ class PeerWeb {
             { periodMs: 26000, phase: 0.32 },
             { periodMs: 30000, phase: 0.58 }
         ];
-        const rings = ringSelectors.map((selector) =>
-            document.querySelector<HTMLElement>(`.hero-visual ${selector}`)
-        );
+        const rings = ringSelectors.map((selector) => document.querySelector<HTMLElement>(`.hero-visual ${selector}`));
         const frame = (now: number): void => {
             const bounds = visual.getBoundingClientRect();
             peers.forEach((peer, index) => {
@@ -187,6 +184,11 @@ class PeerWeb {
             }
         });
         byId('back-to-peerweb').addEventListener('click', () => this.showMainContent());
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !byId('site-viewer').classList.contains('hidden')) {
+                this.showMainContent();
+            }
+        });
         byId('clear-cache').addEventListener('click', () => void this.clearCache());
         byId('close-debug').addEventListener('click', () => {
             this.logger.setDebug(false);

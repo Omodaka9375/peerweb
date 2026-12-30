@@ -269,10 +269,6 @@
         </footer>
 
         <section id="site-viewer" class="site-viewer hidden" aria-label="Website viewer">
-            <div class="viewer-toolbar">
-                <button id="back-to-peerweb" class="btn btn-secondary" type="button">← Back to PeerWeb</button
-                ><span class="viewer-meta"><span id="cache-status"></span></span>
-            </div>
             <iframe
                 id="site-frame"
                 class="site-frame"
@@ -280,6 +276,9 @@
                 sandbox="allow-forms allow-popups"
                 referrerpolicy="no-referrer"
             ></iframe>
+            <button id="back-to-peerweb" class="viewer-exit" type="button" aria-label="Back to PeerWeb">
+                ← PeerWeb
+            </button>
         </section>
         <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
             <div class="loading-card">

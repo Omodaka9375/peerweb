@@ -552,24 +552,6 @@ button:disabled {
     color: var(--muted);
     font-size: 0.75rem;
 }
-.viewer-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 52px;
-    padding: 0.5rem 1rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--panel);
-}
-.viewer-toolbar > span {
-    color: var(--muted);
-    font-size: 0.75rem;
-}
-.viewer-meta {
-    color: var(--muted);
-    font-size: 0.75rem;
-}
 .site-viewer {
     position: fixed;
     inset: 0;
@@ -577,10 +559,42 @@ button:disabled {
     background: white;
 }
 .site-frame {
+    display: block;
     width: 100%;
-    height: calc(100% - 52px);
+    height: 100%;
     border: 0;
     background: white;
+}
+.viewer-exit {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: #101013e6;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0;
+    transition:
+        opacity 0.15s,
+        color 0.15s,
+        border-color 0.15s;
+}
+.site-viewer:hover .viewer-exit,
+.viewer-exit:focus-visible {
+    opacity: 1;
+}
+.viewer-exit:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+}
+@media (hover: none) {
+    .viewer-exit {
+        opacity: 1;
+    }
 }
 .loading-overlay {
     position: fixed;
