@@ -510,6 +510,34 @@ button:disabled {
 }
 .security-code code {
     color: var(--ink);
+    word-break: break-word;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+}
+.security-list {
+    display: grid;
+    gap: 1.1rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+.security-list li {
+    display: grid;
+    gap: 0.3rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+}
+.security-list strong {
+    color: var(--ink);
+    font-size: 0.85rem;
+}
+.security-list span {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+.security-list code {
+    color: var(--ink);
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.75rem;
 }

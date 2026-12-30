@@ -180,10 +180,55 @@
                         Downloaded HTML is treated as untrusted content. It is sanitized and displayed without
                         same-origin access to PeerWeb.
                     </p>
+                    <ul class="security-list">
+                        <li>
+                            <strong>Scripts removed</strong>
+                            <span
+                                >DOMPurify strips script, iframe, object, embed and frame elements, drops
+                                <code>srcdoc</code> and every <code>on*</code> attribute, and rejects
+                                <code>javascript:</code> and <code>vbscript:</code> URLs.</span
+                            >
+                        </li>
+                        <li>
+                            <strong>Opaque origin sandbox</strong>
+                            <span
+                                >The site frame is sandboxed with only <code>allow-forms</code> and
+                                <code>allow-popups</code>. No scripts, no same-origin, no access to PeerWeb storage,
+                                cookies or IndexedDB.</span
+                            >
+                        </li>
+                        <li>
+                            <strong>Scoped serving</strong>
+                            <span
+                                >Files are served only under <code>/peerweb-site/&lt;hash&gt;/</code> while that hash is
+                                the loaded site. Decoded paths containing <code>..</code> are rejected with 400, and
+                                range requests are validated before a 206 is returned.</span
+                            >
+                        </li>
+                        <li>
+                            <strong>Hardened responses</strong>
+                            <span
+                                >Every file response carries <code>X-Content-Type-Options: nosniff</code>, and the app
+                                is served under a Content-Security-Policy with <code>script-src 'self'</code>,
+                                <code>object-src 'none'</code> and <code>frame-ancestors 'none'</code>.</span
+                            >
+                        </li>
+                        <li>
+                            <strong>No referrer</strong>
+                            <span
+                                >The site frame uses <code>referrerpolicy="no-referrer"</code>, so opening a link never
+                                leaks the PeerWeb address.</span
+                            >
+                        </li>
+                    </ul>
                 </div>
                 <div class="security-code">
-                    <span>GENERAL</span><code>default-src 'none'</code><span>SANDBOX</span><code>opaque origin</code
-                    ><span>CONTENT</span><code>sanitized + no scripts</code>
+                    <span>SANDBOX</span><code>allow-forms allow-popups</code> <span>ORIGIN</span
+                    ><code>opaque, no allow-same-origin</code> <span>CONTENT</span
+                    ><code>DOMPurify + scripts stripped</code> <span>SERVE</span
+                    ><code>/peerweb-site/&lt;hash&gt;/</code> <span>PATHS</span><code>.. rejected, 400</code>
+                    <span>RANGE</span><code>validated, 206 or 416</code> <span>HEADERS</span
+                    ><code>nosniff + referrer no-referrer</code> <span>APP CSP</span><code>script-src 'self'</code>
                 </div>
             </section>
 

@@ -8,14 +8,14 @@
 
 ## Features
 
-- Drag and drop a website folder, or choose a folder with the file picker.
+- Drag and drop website files, or choose a folder with the file picker.
 - Create a torrent and share a PeerWeb URL or torrent info hash.
-- Load websites by entering a 40-character torrent info hash.
+- Load websites by PeerWeb link, site code, or 40-character torrent info hash.
 - Cache non-media sites in IndexedDB for faster repeat visits.
 - Serve downloaded files through a service worker, including byte-range requests.
 - See real-time download progress and peer statistics.
 - Sanitize downloaded HTML and isolate each site from PeerWeb's origin.
-- Use PeerWeb as an installable Progressive Web App.
+- Add PeerWeb to a device home screen through the included web app manifest.
 - Use a responsive interface on desktop and mobile devices.
 
 ## Quick start
@@ -23,17 +23,17 @@
 ### Host a website
 
 1. Open [PeerWeb](https://peerweb.network/).
-2. Drop a website folder onto the page, or select **Select folder**.
+2. Drop website files onto the page, or select **Select folder**.
 3. Make sure the folder contains `index.html` and all required assets.
-4. Choose **Create Torrent** and wait for the sharing URL.
+4. PeerWeb creates the torrent and publishes the site automatically. Wait for the sharing link.
 5. Keep the publishing tab open and seeding.
-6. Share the displayed PeerWeb URL and torrent info hash.
+6. Share the displayed PeerWeb URL (or the site code under **Advanced: site code**).
 
 ### Load a website
 
-1. Copy a 40-character hexadecimal torrent info hash.
-2. Paste it into the **Torrent info hash** field and select **Load site**.
-3. Alternatively, open `https://peerweb.network/?orc=HASH`, replacing `HASH` with the info hash.
+1. Copy the PeerWeb link, the 40-character site code, or the torrent info hash.
+2. Paste it into the **PeerWeb link or site code** field and select **Open site**.
+3. Alternatively, open `https://peerweb.network/HASH` or `https://peerweb.network/?orc=HASH`, replacing `HASH` with the info hash.
 4. Wait for peers to provide the files. The site must contain an `index.html` file.
 5. Keep the PeerWeb tab open while viewing or using the site.
 
@@ -56,11 +56,11 @@ PeerWeb sanitizes downloaded HTML and removes script elements, iframes, embedded
 1. PeerWeb packages the selected files with WebTorrent.
 2. WebTorrent creates a torrent info hash that identifies the site.
 3. The publishing browser seeds the files to other peers.
-4. The generated PeerWeb URL contains the info hash in an `orc` query parameter.
+4. The generated PeerWeb URL is `https://peerweb.network/HASH`, with the info hash as the path. PeerWeb also accepts `?orc=HASH`.
 
 ### Downloading and display
 
-1. A visitor enters the torrent info hash.
+1. A visitor opens a PeerWeb link or enters the site code.
 2. WebTorrent discovers peers and downloads the website files.
 3. The application reads each file buffer and sanitizes the HTML.
 4. Internal resource URLs are rewritten to PeerWeb's site path.
@@ -127,7 +127,7 @@ pnpm run format:check
 pnpm run test
 ```
 
-Unit tests use Vitest and happy-dom. Browser smoke checks cover the production bundle in Browserr.
+Unit tests use Vitest with happy-dom for the HTML tests.
 
 ## Project structure
 
@@ -136,6 +136,7 @@ peerweb/
 |-- index.html              Main application interface
 |-- styles.css             Landing page and application styles
 |-- manifest.json          Web application manifest
+|-- og-image.png           Social sharing image
 |-- package.json           Scripts and dependencies
 |-- src/
 |   |-- app.ts             Browser application and UI state
@@ -143,12 +144,20 @@ peerweb/
 |   |-- html.ts            HTML sanitization and resource rewriting
 |   |-- service-worker.ts  Resource serving and byte-range handling
 |   |-- cache.ts           IndexedDB site cache
-|   |-- utils.ts           Hash, path, content-type, and range utilities
+|   |-- config.ts          Thresholds, cache age, tracker URL
+|   |-- logger.ts          Debug logger
+|   |-- qr.ts              QR code SVG generation
+|   |-- toast.ts           Toast notifications
+|   |-- types.ts           Shared types
+|   `-- utils.ts           Hash, path, content-type, and range utilities
 |-- tests/unit/            Vitest unit tests
 |-- scripts/
 |   |-- build.mjs          Production and watch builds
 |   |-- dev.mjs            Development server orchestration
-|   `-- serve-dist.mjs     Local static-file server
+|   |-- serve-dist.mjs     Local static-file server
+|   |-- og-capture.mjs     OG image screenshot capture
+|   `-- og-template.html   OG image layout
+|-- server/      VPS deploy config and WebTorrent tracker
 `-- dist/                   Production output
 ```
 
@@ -176,6 +185,8 @@ Make sure at least one seeding peer is online. Wait for the complete torrent to 
 
 ### This torrent does not contain an index.html file
 
+When loading, the torrent has no `index.html` in its root. When publishing, PeerWeb reports `The selected files must contain index.html.`
+
 Select a website folder that contains `index.html` in its root directory and create a new torrent.
 
 ### Service workers are unavailable
@@ -184,7 +195,7 @@ Use `http://localhost:4173` for local development instead of an insecure non-loc
 
 ### A website looks outdated
 
-Open **Clear cache**, remove the cached site, and load it again from the peers.
+Select **Clear cache** to remove all cached sites, then load the site again from the peers.
 
 ### The website has no interactivity
 
@@ -192,7 +203,7 @@ Downloaded script elements and embedded documents are intentionally removed. Use
 
 ### Offline access
 
-A site already stored in the cache may be available offline when its service worker is active. A new site still requires peers and an initial successful download.
+A cached site is read from IndexedDB on later visits instead of the peers. The PeerWeb page itself still has to load first, so offline use depends on the browser having the app files cached. A new site still requires peers and an initial successful download.
 
 ## Contributing
 
@@ -220,7 +231,7 @@ Yes. Publish the updated files as a new torrent and share the new info hash.
 There is no application-enforced size limit for downloads, but large sites may load slowly or depend on better peer availability.
 
 **Can I use a custom domain?**
-Yes. Deploy PeerWeb on your own domain. Service workers and secure contexts require HTTPS in production.
+Yes. Deploy PeerWeb on your own domain, update the tracker URL in `src/config.ts`, and allow your origin in the tracker's `origin allowlist` if you run your own tracker. Service workers and secure contexts require HTTPS in production.
 
 **Does PeerWeb use a central hosting server?**
 The application is served as static files, but the website content is shared directly through WebTorrent peers rather than a central website host.
@@ -232,6 +243,6 @@ PeerWeb is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for det
 ## Acknowledgments
 
 - [WebTorrent](https://webtorrent.io/) for browser-based BitTorrent support.
-- [DOMPurify](https://github.com/cure-53/DOMPurify) for HTML sanitization.
+- [DOMPurify](https://github.com/cure53/DOMPurify) for HTML sanitization.
 - The BitTorrent protocol for peer-to-peer file sharing.
 - Browser service workers for local resource serving.
