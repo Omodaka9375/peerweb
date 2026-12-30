@@ -7,5 +7,5 @@
     "useTabs": false,
     "arrowParens": "always",
     "bracketSpacing": true,
-    "endOfLine": "crlf"
+    "endOfLine": "auto"
 }
