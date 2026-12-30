@@ -1,1404 +1,289 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <!-- HTML Meta Tags -->
-        <title>PeerWeb - Decentralized Website Hosting</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#111111" />
         <meta
             name="description"
-            content="PeerWeb is a revolutionary way to host and share websites using WebTorrent technology. Instead of relying on centralized servers, websites are distributed across a peer-to-peer network, making them censorship-resistant and always available. 🌍✨"
+            content="PeerWeb: decentralized website hosting powered by WebTorrent. Share static sites directly, without intermediaries."
         />
-
-        <!-- Facebook Meta Tags -->
-        <meta property="og:url" content="https://peerweb.lol/" />
+        <meta property="og:title" content="PeerWeb | Connect directly without intermediaries" />
+        <meta property="og:description" content="Peer-to-peer website hosting through WebTorrent." />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content=" PeerWeb - Decentralized Website Hosting" />
-        <meta
-            property="og:description"
-            content="PeerWeb is a revolutionary way to host and share websites using WebTorrent technology. Instead of relying on centralized servers, websites are distributed across a peer-to-peer network, making them censorship-resistant and always available. 🌍✨"
-        />
-        <meta
-            property="og:image"
-            content="https://omodaka9375.github.io/portfolio/static/media/peerweb.7559ae56a756e1217679.png"
-        />
-
-        <!-- Twitter Meta Tags -->
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta property="twitter:domain" content="peerweb.lol" />
-        <meta property="twitter:url" content="https://peerweb.lol/" />
-        <meta name="twitter:title" content=" PeerWeb - Decentralized Website Hosting" />
-        <meta
-            name="twitter:description"
-            content="PeerWeb is a revolutionary way to host and share websites using WebTorrent technology. Instead of relying on centralized servers, websites are distributed across a peer-to-peer network, making them censorship-resistant and always available. 🌍✨"
-        />
-        <meta
-            name="twitter:image"
-            content="https://omodaka9375.github.io/portfolio/static/media/peerweb.7559ae56a756e1217679.png"
-        />
-
-        <!-- Meta Tags Generated via https://www.opengraph.xyz -->
-
-        <!-- PWA Meta Tags -->
-        <meta name="theme-color" content="#66d4ea" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="PeerWeb" />
+        <meta property="og:url" content="https://peerweb.network/" />
+        <link rel="canonical" href="https://peerweb.network/" />
+        <title>PeerWeb | Decentralized website hosting</title>
+        <link rel="stylesheet" href="./styles.css" />
         <link rel="manifest" href="./manifest.json" />
-
-        <link
-            rel="icon"
-            href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 0 100 100%22><text y=%22.90em%22 font-size=%2290%22>🪐</text></svg>"
-        />
-
-        <title>PeerWeb - Decentralized Website Hosting</title>
-        <style>
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-            }
-
-            body {
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                line-height: 1.6;
-                color: #333;
-                background: linear-gradient(324deg, #66d4ea 0%, #504ba2 100%);
-                min-height: 100vh;
-            }
-
-            .hero {
-                text-align: center;
-                padding: 2rem 0;
-                color: white;
-                background: rgba(0, 0, 0, 0.2);
-            }
-
-            .hero h1 {
-                font-size: 3rem;
-                margin-bottom: 0.5rem;
-                margin-left: -35px;
-                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-            }
-
-            .hero h2 {
-                font-size: 1.5rem;
-                font-weight: 300;
-                text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-            }
-
-            .container {
-                max-width: 1200px;
-                margin: 0 auto;
-                padding: 2rem;
-                background: white;
-                border-radius: 20px;
-                margin-top: 2rem;
-                margin-bottom: 2rem;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            }
-
-            section {
-                margin-bottom: 3rem;
-            }
-
-            .demo-link {
-                font-size: inherit;
-            }
-
-            h3 {
-                font-size: 1.8rem;
-                margin-bottom: 1rem;
-                color: #4a5568;
-            }
-
-            .steps,
-            .req-list {
-                display: flex;
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .step,
-            .req {
-                padding: 1rem;
-                background: #f7fafc;
-                border-radius: 10px;
-                border-left: 4px solid #667eea;
-            }
-
-            .code-block {
-                background: #2d3748;
-                color: #e2e8f0;
-                padding: 1rem;
-                border-radius: 8px;
-                font-family: 'Monaco', 'Consolas', monospace;
-                overflow-x: auto;
-                margin: 1rem 0;
-            }
-
-            .feature-grid,
-            .benefit-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-                gap: 1rem;
-                margin-top: 1rem;
-            }
-
-            .feature,
-            .benefit {
-                padding: 1rem;
-                background: #edf2f7;
-                border-radius: 8px;
-                border: 1px solid #e2e8f0;
-            }
-
-            .button-group {
-                display: flex;
-                gap: 1rem;
-                flex-wrap: wrap;
-                margin-bottom: 2rem;
-            }
-
-            #create-torrent {
-                display: none;
-            }
-
-            .btn {
-                padding: 0.75rem 1.5rem;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-                font-size: 1rem;
-                font-weight: 500;
-                transition: all 0.3s ease;
-                text-decoration: none;
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
-            .btn-primary {
-                background: #667eea;
-                color: white;
-            }
-
-            .btn-primary:hover {
-                background: #5a67d8;
-                transform: translateY(-2px);
-            }
-
-            .btn-debug {
-                background: #ed8936;
-                color: white;
-            }
-
-            .btn-clear {
-                background: #e53e3e;
-                color: white;
-            }
-
-            .btn-create {
-                background: #38a169;
-                color: white;
-            }
-
-            .btn-back {
-                background: #718096;
-                color: white;
-            }
-
-            .btn-secondary {
-                display: none;
-                background: #edf2f7;
-                color: #4a5568;
-                border: 1px solid #e2e8f0;
-            }
-
-            .hash-input-group {
-                display: flex;
-                gap: 1rem;
-                margin-top: 1rem;
-                flex-wrap: wrap;
-            }
-
-            .hash-input {
-                flex: 1;
-                padding: 0.75rem;
-                border: 2px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 1rem;
-                min-width: 300px;
-            }
-
-            .hash-input:focus {
-                outline: none;
-                border-color: #667eea;
-            }
-
-            .debug-panel {
-                position: fixed;
-                bottom: 20px;
-                right: 20px;
-                width: 400px;
-                max-height: 300px;
-                background: #2d3748;
-                color: #e2e8f0;
-                border-radius: 10px;
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-                z-index: 100000;
-            }
-
-            .debug-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 1rem;
-                border-bottom: 1px solid #4a5568;
-            }
-
-            .debug-content {
-                height: 200px;
-                overflow-y: auto;
-                padding: 1rem;
-                font-family: 'Monaco', 'Consolas', monospace;
-                font-size: 0.875rem;
-            }
-
-            .progress-container {
-                margin: 1rem;
-            }
-
-            .progress-bar {
-                width: 100%;
-                height: 8px;
-                background: #4a5568;
-                border-radius: 4px;
-                overflow: hidden;
-            }
-
-            .progress-bar::after {
-                content: '';
-                display: block;
-                height: 100%;
-                background: #667eea;
-                width: 0%;
-                transition: width 0.3s ease;
-            }
-
-            .progress-text {
-                margin-top: 0.5rem;
-                font-size: 0.875rem;
-                color: #a0aec0;
-            }
-
-            .loading-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.8);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 2000;
-            }
-
-            .loading-content {
-                background: white;
-                padding: 2rem;
-                border-radius: 15px;
-                text-align: center;
-                max-width: 400px;
-                width: 90%;
-            }
-
-            .spinner {
-                width: 50px;
-                height: 50px;
-                border: 4px solid #e2e8f0;
-                border-top: 4px solid #667eea;
-                border-radius: 50%;
-                animation: spin 1s linear infinite;
-                margin: 0 auto 1rem;
-            }
-
-            @keyframes spin {
-                0% {
-                    transform: rotate(0deg);
-                }
-                100% {
-                    transform: rotate(360deg);
-                }
-            }
-
-            .peer-stats {
-                margin-top: 1rem;
-                font-size: 0.875rem;
-                color: #666;
-            }
-
-            .site-viewer {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: white;
-                z-index: 1500;
-            }
-
-            .viewer-header {
-                height: 60px;
-                background: #f7fafc;
-                border-bottom: 1px solid #e2e8f0;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0 1rem;
-            }
-
-            .viewer-info {
-                display: flex;
-                gap: 1rem;
-                font-size: 0.875rem;
-                color: #666;
-            }
-
-            .site-frame {
-                width: 100%;
-                height: calc(100% - 0px);
-                border: none;
-            }
-
-            .modal {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.5);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 3000;
-            }
-
-            .modal-content {
-                background: white;
-                border-radius: 15px;
-                max-width: 600px;
-                width: 90%;
-                max-height: 80vh;
-                overflow-y: auto;
-            }
-
-            .modal-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 1.5rem;
-                border-bottom: 1px solid #e2e8f0;
-            }
-
-            .modal-body {
-                padding: 1.5rem;
-            }
-
-            .close-btn {
-                background: none;
-                border: none;
-                font-size: 1.5rem;
-                cursor: pointer;
-                color: #666;
-                padding: 0.5rem;
-            }
-
-            .file-input {
-                width: 100%;
-                padding: 1rem;
-                border: 2px dashed #e2e8f0;
-                border-radius: 8px;
-                margin: 1rem 0;
-            }
-
-            .file-list {
-                max-height: 200px;
-                overflow-y: auto;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                padding: 1rem;
-                margin: 1rem 0;
-            }
-
-            .torrent-result {
-                margin-top: 2rem;
-                padding: 1rem;
-                background: #f0fff4;
-                border-radius: 8px;
-                border: 1px solid #9ae6b4;
-            }
-
-            .hidden {
-                display: none !important;
-            }
-
-            footer {
-                text-align: center;
-                padding: 2rem;
-                color: white;
-                background: rgba(0, 0, 0, 0.2);
-            }
-
-            .tech-stack {
-                font-size: 0.875rem;
-                opacity: 0.8;
-                margin-top: 0.5rem;
-            }
-
-            /* Toast Notifications */
-            .toast-container {
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                z-index: 10000;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-                max-width: 400px;
-            }
-
-            .toast {
-                background: white;
-                border-radius: 12px;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                padding: 1rem 1.5rem;
-                display: flex;
-                align-items: flex-start;
-                gap: 1rem;
-                animation: slideIn 0.3s ease-out;
-                border-left: 4px solid #667eea;
-                min-width: 300px;
-            }
-
-            .toast.toast-success {
-                border-left-color: #38a169;
-            }
-
-            .toast.toast-error {
-                border-left-color: #e53e3e;
-            }
-
-            .toast.toast-warning {
-                border-left-color: #ed8936;
-            }
-
-            .toast.toast-info {
-                border-left-color: #3182ce;
-            }
-
-            .toast-icon {
-                font-size: 1.5rem;
-                flex-shrink: 0;
-            }
-
-            .toast-content {
-                flex: 1;
-            }
-
-            .toast-title {
-                font-weight: 600;
-                margin-bottom: 0.25rem;
-                color: #2d3748;
-            }
-
-            .toast-message {
-                font-size: 0.875rem;
-                color: #4a5568;
-                line-height: 1.4;
-                white-space: pre-line;
-            }
-
-            .toast-close {
-                background: none;
-                border: none;
-                color: #a0aec0;
-                cursor: pointer;
-                font-size: 1.25rem;
-                padding: 0;
-                line-height: 1;
-                flex-shrink: 0;
-            }
-
-            .toast-close:hover {
-                color: #4a5568;
-            }
-
-            @keyframes slideIn {
-                from {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-
-            @keyframes slideOut {
-                from {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-                to {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-            }
-
-            .toast.toast-exit {
-                animation: slideOut 0.3s ease-in forwards;
-            }
-
-            @media (max-width: 768px) {
-                .hero h1 {
-                    font-size: 2rem;
-                }
-
-                .hero h2 {
-                    font-size: 1.2rem;
-                }
-
-                .container {
-                    margin: 1rem;
-                    padding: 1rem;
-                }
-
-                .feature-grid,
-                .benefit-grid {
-                    grid-template-columns: 1fr;
-                }
-
-                .hash-input-group {
-                    flex-direction: column;
-                }
-
-                .hash-input {
-                    min-width: auto;
-                }
-
-                .debug-panel {
-                    width: calc(100% - 40px);
-                    bottom: 10px;
-                    right: 10px;
-                    left: 10px;
-                    z-index: 1000000;
-                }
-
-                .toast-container {
-                    top: 10px;
-                    right: 10px;
-                    left: 10px;
-                    max-width: none;
-                }
-
-                .toast {
-                    min-width: auto;
-                    width: 100%;
-                }
-            }
-
-            /* File List Container */
-            .file-list-container {
-                margin-top: 2rem;
-                padding: 1.5rem;
-                background: rgba(255, 255, 255, 0.95);
-                border-radius: 15px;
-                color: #333;
-            }
-
-            .file-list-container h4 {
-                margin-bottom: 1rem;
-                color: #4a5568;
-            }
-
-            .file-list {
-                max-height: 200px;
-                overflow-y: auto;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                padding: 1rem;
-                margin-bottom: 1rem;
-                background: #f7fafc;
-            }
-
-            .file-item {
-                padding: 0.5rem;
-                border-bottom: 1px solid #e2e8f0;
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
-            .file-item:last-child {
-                border-bottom: none;
-            }
-
-            .file-icon {
-                font-size: 1.2rem;
-                width: 20px;
-                text-align: center;
-            }
-
-            .file-name {
-                flex: 1;
-                font-family: monospace;
-                font-size: 0.875rem;
-            }
-
-            .file-size {
-                color: #666;
-                font-size: 0.75rem;
-            }
-
-            .file-actions {
-                display: flex;
-                gap: 1rem;
-                justify-content: center;
-                flex-wrap: wrap;
-            }
-
-            /* Torrent Stats */
-            .torrent-stats {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-                gap: 1rem;
-                margin: 1rem 0;
-                padding: 1rem;
-                background: #f7fafc;
-                border-radius: 8px;
-                border: 1px solid #e2e8f0;
-            }
-
-            .stat-item {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-            }
-
-            .stat-label {
-                font-size: 0.75rem;
-                color: #666;
-                margin-bottom: 0.25rem;
-            }
-
-            .stat-item span:last-child {
-                font-weight: bold;
-                font-size: 1rem;
-            }
-
-            .status-seeding {
-                color: #38a169;
-            }
-
-            .status-connecting {
-                color: #ed8936;
-            }
-
-            .status-error {
-                color: #e53e3e;
-            }
-
-            /* Hash and URL display */
-            .hash-display,
-            .url-display {
-                display: block;
-                word-break: break-all;
-                max-width: 100%;
-                overflow-wrap: break-word;
-            }
-
-            /* Result info improvements */
-            .result-info {
-                margin-bottom: 2rem;
-            }
-
-            .result-info p {
-                margin-bottom: 1rem;
-            }
-
-            /* Responsive updates */
-            @media (max-width: 768px) {
-                .file-actions {
-                    flex-direction: column;
-                    align-items: center;
-                }
-
-                .torrent-stats {
-                    grid-template-columns: 1fr;
-                }
-
-                .hash-display,
-                .url-display {
-                    font-size: 0.75rem;
-                }
-            }
-
-            /* Animation for file list */
-            .file-item {
-                animation: fadeIn 0.3s ease-in;
-            }
-
-            @keyframes fadeIn {
-                from {
-                    opacity: 0;
-                    transform: translateY(-10px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            /* Improved progress bars */
-            .upload-progress-bar {
-                background: linear-gradient(90deg, #667eea, #764ba2);
-                transition: width 0.3s ease;
-            }
-
-            /* Better button styling */
-            .file-actions .btn {
-                min-width: 150px;
-            }
-
-            /* File type icons */
-            .file-icon.html {
-                color: #e34c26;
-            }
-            .file-icon.css {
-                color: #1572b6;
-            }
-            .file-icon.js {
-                color: #f7df1e;
-            }
-            .file-icon.image {
-                color: #ff6b6b;
-            }
-            .file-icon.font {
-                color: #4ecdc4;
-            }
-            .file-icon.other {
-                color: #95a5a6;
-            }
-
-            /* Quick Upload Section */
-            .quick-upload {
-                margin-bottom: 3rem;
-                padding: 2rem;
-                background: linear-gradient(135deg, #66eacf 0%, #704ba2 100%);
-                border-radius: 15px;
-                color: white;
-            }
-
-            .quick-upload h3 {
-                color: white;
-                text-align: center;
-                margin-bottom: 2rem;
-            }
-
-            .drop-zone {
-                border: 3px dashed rgba(255, 255, 255, 0.5);
-                border-radius: 15px;
-                padding: 3rem;
-                text-align: center;
-                transition: all 0.3s ease;
-                background: rgba(255, 255, 255, 0.1);
-                cursor: pointer;
-            }
-
-            .drop-zone.drag-over {
-                border-color: #fff;
-                background: rgba(255, 255, 255, 0.2);
-                transform: scale(1.02);
-            }
-
-            .drop-content {
-                pointer-events: none;
-            }
-
-            .drop-icon {
-                font-size: 4rem;
-                margin-bottom: 1rem;
-                animation: float 3s ease-in-out infinite;
-            }
-
-            .drop-content h4 {
-                font-size: 1.5rem;
-                margin-bottom: 0.5rem;
-                color: white;
-            }
-
-            .drop-content p {
-                margin-bottom: 2rem;
-                opacity: 0.9;
-            }
-
-            .drop-buttons {
-                display: flex;
-                gap: 1rem;
-                justify-content: center;
-                pointer-events: all;
-            }
-
-            .upload-progress {
-                margin-top: 2rem;
-            }
-
-            .upload-result {
-                margin-top: 2rem;
-                padding: 2rem;
-                background: rgba(255, 255, 255, 0.95);
-                border-radius: 15px;
-                color: #333;
-            }
-
-            .result-success h4 {
-                color: #38a169;
-                margin-bottom: 1rem;
-                text-align: center;
-            }
-
-            .result-info {
-                margin-bottom: 2rem;
-            }
-
-            .result-info p {
-                margin-bottom: 0.5rem;
-            }
-
-            .result-info code {
-                background: #f7fafc;
-                padding: 0.25rem 0.5rem;
-                border-radius: 4px;
-                font-size: 0.875rem;
-                word-break: break-all;
-                display: inline-block;
-                max-width: 100%;
-                overflow-wrap: break-word;
-            }
-
-            .result-actions {
-                display: flex;
-                gap: 1rem;
-                justify-content: center;
-                flex-wrap: wrap;
-                margin-bottom: 2rem;
-            }
-
-            .hosting-notice {
-                margin-top: 2rem;
-            }
-
-            .notice-box {
-                background: #fff3cd;
-                border: 1px solid #ffeaa7;
-                border-radius: 10px;
-                padding: 1.5rem;
-                color: #856404;
-            }
-
-            .notice-box h5 {
-                margin-bottom: 1rem;
-                color: #856404;
-                font-size: 1.1rem;
-            }
-
-            .notice-box p {
-                margin-bottom: 1rem;
-                line-height: 1.6;
-            }
-
-            .desktop-clients {
-                display: flex;
-                gap: 1rem;
-                justify-content: center;
-                flex-wrap: wrap;
-                margin-top: 1rem;
-            }
-
-            .desktop-link {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.5rem 1rem;
-                background: #667eea;
-                color: white;
-                text-decoration: none;
-                border-radius: 8px;
-                font-size: 0.875rem;
-                transition: all 0.3s ease;
-            }
-
-            .desktop-link:hover {
-                background: #5a67d8;
-                transform: translateY(-2px);
-            }
-
-            /* Animations */
-            @keyframes float {
-                0%,
-                100% {
-                    transform: translateY(0px);
-                }
-                50% {
-                    transform: translateY(-10px);
-                }
-            }
-
-            @keyframes pulse {
-                0% {
-                    transform: scale(1);
-                }
-                50% {
-                    transform: scale(1.05);
-                }
-                100% {
-                    transform: scale(1);
-                }
-            }
-
-            .drop-zone.drag-over {
-                animation: pulse 1s infinite;
-            }
-
-            .drop-zone:hover {
-                border-color: rgba(255, 255, 255, 0.8);
-                background: rgba(255, 255, 255, 0.15);
-            }
-
-            /* Progress bar styling */
-            .progress-bar {
-                width: 100%;
-                height: 8px;
-                background: rgba(255, 255, 255, 0.3);
-                border-radius: 4px;
-                overflow: hidden;
-                margin-bottom: 0.5rem;
-            }
-
-            .progress-bar::after {
-                content: '';
-                display: block;
-                height: 100%;
-                background: #38a169;
-                width: 0%;
-                transition: width 0.3s ease;
-                border-radius: 4px;
-            }
-
-            .progress-text {
-                font-size: 0.875rem;
-                opacity: 0.9;
-            }
-
-            /* Responsive design */
-            @media (max-width: 768px) {
-                .drop-zone {
-                    padding: 2rem 1rem;
-                }
-
-                .drop-buttons {
-                    flex-direction: column;
-                    align-items: center;
-                }
-
-                .result-actions {
-                    flex-direction: column;
-                    align-items: center;
-                }
-
-                .desktop-clients {
-                    flex-direction: column;
-                    align-items: center;
-                }
-
-                .result-info code {
-                    font-size: 0.75rem;
-                }
-
-                .drop-icon {
-                    font-size: 3rem;
-                }
-
-                .drop-content h4 {
-                    font-size: 1.25rem;
-                }
-
-                .quick-upload {
-                    padding: 1.5rem;
-                }
-            }
-
-            /* Enhanced button styles */
-            .btn {
-                padding: 0.75rem 1.5rem;
-                border: none;
-                border-radius: 8px;
-                cursor: pointer;
-                font-size: 1rem;
-                font-weight: 500;
-                transition: all 0.3s ease;
-                text-decoration: none;
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                justify-content: center;
-                min-width: 120px;
-            }
-
-            .btn:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            }
-
-            .btn:active {
-                transform: translateY(0);
-            }
-
-            .maintitle {
-                text-decoration: none;
-                color: #ddd;
-            }
-
-            /* Success animation */
-            @keyframes success-bounce {
-                0%,
-                20%,
-                50%,
-                80%,
-                100% {
-                    transform: translateY(0);
-                }
-                40% {
-                    transform: translateY(-10px);
-                }
-                60% {
-                    transform: translateY(-5px);
-                }
-            }
-
-            .result-success h4 {
-                animation: success-bounce 1s ease-in-out;
-            }
-
-            /* Loading states */
-            .upload-progress .progress-text {
-                text-align: center;
-                color: rgba(255, 255, 255, 0.9);
-            }
-
-            /* File type indicators */
-            .drop-zone::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>')
-                    repeat;
-                pointer-events: none;
-                opacity: 0;
-                transition: opacity 0.3s ease;
-            }
-
-            .drop-zone:hover::before {
-                opacity: 1;
-            }
-        </style>
     </head>
     <body>
-        <!-- Toast Notification Container -->
-        <div id="toast-container" class="toast-container"></div>
-
-        <div id="main-content">
-            <header class="hero">
-                <h1>
-                    <a class="maintitle" href="https://github.com/Omodaka9375/peerweb" target="_blank">🪐 PeerWeb</a>
-                </h1>
-                <h2>Decentralized Website Hosting via WebTorrent</h2>
-            </header>
-
-            <main class="container">
-                <section class="intro">
-                    <h3>🤔 What is PeerWeb?</h3>
-                    <p>
-                        PeerWeb is a revolutionary way to host and share websites using WebTorrent technology. Instead
-                        of relying on centralized servers, websites are distributed across a peer-to-peer network,
-                        making them censorship-resistant and always available. 🌍✨
-                    </p>
-                </section>
-
-                <!-- Quick Upload Section -->
-                <section class="quick-upload">
-                    <h3>📤 Quick Upload</h3>
-                    <div id="drop-zone" class="drop-zone">
-                        <div class="drop-content">
-                            <div class="drop-icon">📁</div>
-                            <h4>Drag & Drop Your Website</h4>
-                            <p>Drop a folder with your website files</p>
-                            <div class="drop-buttons">
-                                <button id="select-folder" class="btn btn-primary">📁 Select Folder</button>
-                                <!-- <button id="select-torrent" class="btn btn-secondary">🧲 Select Torrent</button> -->
-                            </div>
-                        </div>
-                        <div id="upload-progress" class="upload-progress hidden">
-                            <div class="progress-container">
-                                <div id="upload-progress-bar" class="progress-bar"></div>
-                                <div id="upload-progress-text" class="progress-text">Processing files...</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="upload-result" class="upload-result hidden">
-                        <div class="result-success">
-                            <h4>✅ Website Ready!</h4>
-                            <div class="result-info">
-                                <p><strong>Hash:</strong> <code id="result-hash"></code></p>
-                                <p><strong>PeerWeb URL:</strong> <code id="result-url"></code></p>
-                            </div>
-                            <div class="result-actions">
-                                <button id="open-site" class="btn btn-primary">🚀 Open Site</button>
-                                <button id="copy-link" class="btn btn-secondary">📋 Copy Link</button>
-                                <a id="download-torrent-file" class="btn btn-secondary" download
-                                    >💾 Download .torrent</a
-                                >
-                            </div>
-                            <div class="hosting-notice">
-                                <div class="notice-box">
-                                    <h5>🌍 Hosting Notice</h5>
-                                    <p>
-                                        <strong>Keep this PeerWeb tab open to host your site!</strong> As long as this
-                                        tab remains open, your website will be available to others through the
-                                        peer-to-peer network.
-                                    </p>
-                                    <p>
-                                        💡 <strong>Alternative:</strong> Download our desktop client for permanent
-                                        hosting without keeping browser tabs open:
-                                    </p>
-                                    <div class="desktop-clients">
-                                        <a href="#" class="desktop-link" data-os="windows">🪟 Windows</a>
-                                        <a href="#" class="desktop-link" data-os="mac">🍎 macOS</a>
-                                        <a href="#" class="desktop-link" data-os="linux">🐧 Linux</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="usage">
-                    <h3>📚 How to Use PeerWeb</h3>
-                    <div class="steps">
-                        <div class="step">
-                            🎨 Create your website - Build a static website with HTML, CSS, JavaScript, and assets
-                        </div>
-                        <div class="step">
-                            📤 Upload via drag & drop - Simply drag your website folder to the upload area above
-                        </div>
-                        <div class="step">
-                            🔗 Share the link - Your site gets a unique PeerWeb link that works anywhere
-                        </div>
-                        <div class="step">
-                            🌍 Keep hosting - Leave this tab open or use our desktop client for permanent hosting
-                        </div>
-                    </div>
-                </section>
-
-                <section class="example">
-                    <h3>💡 Load Existing Site</h3>
-                    <p>To load a website from a torrent hash, enter it below:</p>
-                    <div class="hash-input-group">
-                        <input type="text" id="hash-input" placeholder="Enter torrent hash..." class="hash-input" />
-                        <button id="load-site" class="btn btn-primary">Load Site</button>
-                    </div>
-                    <p>🎯 Just the hash! PeerWeb automatically adds the magnet link prefix and trackers.</p>
-                </section>
-
-                <section class="example">
-                    <h3>🧪 Demos</h3>
-                    <p class="demo-link">
-                        Functionality test page: <br /><a
-                            href="https://peerweb.lol/?orc=90c020bd252639622a14895a0fad713b91e0130c"
-                            target="_blank"
-                            >https://peerweb.lol/?orc=90c020bd252639622a14895a0fad713b91e0130c</a
-                        >
-                    </p>
-                    <br />
-                    <p class="demo-link">
-                        SomaFM on PeerWeb:<br /><a
-                            href="https://peerweb.lol/?orc=908d19242ae1461f333a516d1f8b89c13ef2d259"
-                            target="_blank"
-                            >https://peerweb.lol/?orc=908d19242ae1461f333a516d1f8b89c13ef2d259</a
-                        >
-                    </p>
-                    <br />
-                    <p class="demo-link">
-                        Chess on PeerWeb:<br /><a
-                            href="https://peerweb.lol/?orc=1e14b1ba7fcd03e5f165d53ed8223a333349db04"
-                            target="_blank"
-                            >https://peerweb.lol/?orc=1e14b1ba7fcd03e5f165d53ed8223a333349db04</a
-                        >
-                    </p>
-                    <br />
-                    <p class="demo-link">
-                        Text Editor app on PeerWeb:<br /><a
-                            href="https://peerweb.lol/?orc=4e5f1204dcec68195bfcc89f9410a0b70a0ddfac"
-                            target="_blank"
-                            >https://peerweb.lol/?orc=4e5f1204dcec68195bfcc89f9410a0b70a0ddfac</a
-                        >
-                    </p>
-                </section>
-
-                <section class="debug">
-                    <h3>🐛 Debug Mode</h3>
-                    <p>For developers and troubleshooting, add &debug=true to see detailed progress:</p>
-                    <div class="code-block">
-                        <code>https://peerweb.lol?orc=ABC123DEF456...&debug=true</code>
-                    </div>
-                </section>
-
-                <section class="controls">
-                    <h3>🚀 Advanced Options</h3>
-                    <div class="button-group">
-                        <button id="clear-cache" class="btn btn-clear">🗑️ Clear Cache</button>
-                        <button id="create-torrent" class="btn btn-create">📦 Advanced Torrent Creator</button>
-                    </div>
-                </section>
-
-                <section class="features">
-                    <h3>💾 Smart Caching</h3>
-                    <p>PeerWeb caches visited sites for lightning-fast loading! 🚀</p>
-                    <div class="feature-grid">
-                        <div class="feature">🏃‍♂️ Instant Loading - Cached sites load immediately</div>
-                        <div class="feature">💽 IndexedDB Storage - Persistent across browser sessions</div>
-                        <div class="feature">🧹 Auto Cleanup - Old cache expires after 7 days</div>
-                        <div class="feature">🔒 Secure Storage - Only cached after DOMPurify sanitization</div>
-                    </div>
-                    <br /><br />
-                    <h3>🛡️ Security Features</h3>
-                    <p>Enhanced security with DOMPurify integration! 🔒</p>
-                    <div class="feature-grid">
-                        <div class="feature">🧼 XSS Protection - All HTML sanitized with DOMPurify</div>
-                        <div class="feature">🚫 Malicious Code Removal - Dangerous tags and attributes filtered</div>
-                        <div class="feature">📦 Sandboxed Execution - Sites run in isolated iframe environment</div>
-                        <div class="feature">🔍 Content Validation - All resources validated before display</div>
-                    </div>
-                </section>
-
-                <section class="requirements">
-                    <h3>📋 Requirements for PeerWeb Sites</h3>
-                    <div class="req-list">
-                        <div class="req">📄 Must contain an index.html file (in root or subfolder)</div>
-                        <div class="req">🔗 All resources should use relative paths</div>
-                        <div class="req">⚡ Only static content (HTML, CSS, JS, images, fonts, etc.)</div>
-                        <div class="req">🔒 Files are served in a sandboxed environment for security</div>
-                        <div class="req">📱 Responsive design recommended for best experience</div>
-                        <div class="req">🧹 Content is automatically sanitized for security</div>
-                    </div>
-                </section>
-
-                <section class="benefits">
-                    <h3>✨ Benefits</h3>
-                    <div class="benefit-grid">
-                        <div class="benefit">🚫 Censorship Resistant - No central point of failure</div>
-                        <div class="benefit">💰 Cost Effective - No hosting fees ever</div>
-                        <div class="benefit">🌍 Global Distribution - Automatically distributed worldwide</div>
-                        <div class="benefit">📱 Always Available - Works as long as peers are online</div>
-                        <div class="benefit">🔒 Secure - Sandboxed execution with XSS protection</div>
-                        <div class="benefit">📈 Real-time Progress - See download progress and peer statistics</div>
-                        <div class="benefit">⚡ Fast Loading - Smart caching for instant repeat visits</div>
-                        <div class="benefit">🎯 Simple URLs - Just add the torrent hash to any PeerWeb site</div>
-                        <div class="benefit">💾 Offline Ready - Cached sites work without internet</div>
-                    </div>
-                </section>
-            </main>
-
-            <footer>
-                <p>🌍 Made with ❤️ for the decentralized web 🌍</p>
-            </footer>
-        </div>
-
-        <!-- Hidden file inputs -->
-        <input type="file" id="folder-input" webkitdirectory style="display: none" />
-        <input type="file" id="torrent-input" accept=".torrent" style="display: none" />
-
-        <!-- Debug Panel -->
-        <div id="debug-panel" class="debug-panel hidden">
-            <div class="debug-header">
-                <h4>🐛 Debug Console</h4>
-                <button id="close-debug" class="close-btn">×</button>
+        <a class="skip-link" href="#main-content">Skip to content</a>
+        <header class="site-header">
+            <div class="header-inner">
+                <a class="brand" href="https://peerweb.network/" aria-label="PeerWeb home">
+                    <span class="brand-mark" aria-hidden="true">✳</span>
+                    <span>PeerWeb</span>
+                </a>
+                <nav class="main-nav" aria-label="Main navigation">
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How it works</a>
+                    <a href="#security">Security</a>
+                    <a href="#faq">FAQ</a>
+                </nav>
+                <a class="btn btn-primary nav-cta" href="#load">Join network</a>
             </div>
-            <div id="debug-content" class="debug-content"></div>
-            <div class="progress-container">
-                <div id="progress-bar" class="progress-bar"></div>
-                <div id="progress-text" class="progress-text">Ready...</div>
-            </div>
-        </div>
+        </header>
 
-        <!-- Loading Overlay -->
-        <div id="loading-overlay" class="loading-overlay hidden">
-            <div class="loading-content">
-                <div class="spinner"></div>
-                <h3>Loading PeerWeb Site...</h3>
-                <div id="loading-progress" class="progress-container">
-                    <div id="loading-progress-bar" class="progress-bar"></div>
-                    <div id="loading-progress-text" class="progress-text">Connecting to peers...</div>
+        <main id="main-content">
+            <section class="landing-hero" aria-labelledby="hero-title">
+                <div class="hero-copy">
+                    <p class="eyebrow">Decentralized by design · WebTorrent powered</p>
+                    <h1 id="hero-title">Connect directly.<br />No intermediaries.</h1>
+                    <p class="hero-description">
+                        PeerWeb empowers communities with direct, censorship-resistant website hosting. No central
+                        servers. No gatekeepers. Just peers sharing resources.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary btn-large" href="#load"
+                            >Join network <span aria-hidden="true">→</span></a
+                        >
+                        <a class="btn btn-ghost" href="#how-it-works">How it works</a>
+                    </div>
+                    <div class="hero-stats" aria-label="PeerWeb highlights">
+                        <div><strong>01</strong><span>Direct peer connections</span></div>
+                        <div><strong>02</strong><span>No central infrastructure</span></div>
+                        <div><strong>03</strong><span>Censorship resistant</span></div>
+                    </div>
                 </div>
+                <div class="hero-visual" aria-label="Static websites shared directly between peers">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="network-core">
+                        <span class="network-core-label">P2P</span><span>Direct connection</span>
+                    </div>
+                    <div class="peer-node peer-node-one"><span></span>Peer 01</div>
+                    <div class="peer-node peer-node-two"><span></span>Peer 02</div>
+                    <div class="peer-node peer-node-three"><span></span>Peer 03</div>
+                    <div class="connection-line"></div>
+                    <div class="hero-terminal">
+                        <span class="terminal-dot"></span><code>magnet:?xt=urn:btih:...</code><strong>Connected</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section id="load" class="load-section" aria-labelledby="load-heading">
+                <div class="section-heading">
+                    <p class="eyebrow">01 / Access</p>
+                    <h2 id="load-heading">Load a website</h2>
+                    <p>Enter a 40-character torrent info hash to connect directly to its peers.</p>
+                </div>
+                <div class="load-panel">
+                    <label for="hash-input">Torrent info hash</label>
+                    <div class="hash-controls">
+                        <input
+                            id="hash-input"
+                            type="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Paste torrent info hash"
+                            class="hash-input"
+                        />
+                        <button id="load-site" class="btn btn-primary" type="button">
+                            Load site <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                    <div class="action-row">
+                        <button id="create-torrent" class="btn btn-secondary" type="button">Create torrent</button>
+                        <button id="clear-cache" class="btn btn-text" type="button">Clear cache</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="features" class="content-section features-section" aria-labelledby="features-heading">
+                <div class="section-heading">
+                    <p class="eyebrow">02 / Principles</p>
+                    <h2 id="features-heading">Built for direct connection</h2>
+                    <p>WebTorrent gives every visitor a path to the content. PeerWeb makes that connection usable.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <span class="feature-number">01</span>
+                        <h3>Direct resource sharing</h3>
+                        <p>Peers exchange files directly. There is no central hosting server between people.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-number">02</span>
+                        <h3>Resilient by design</h3>
+                        <p>
+                            Cached resources and active peers keep content available without a single point of failure.
+                        </p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-number">03</span>
+                        <h3>Private by default</h3>
+                        <p>Sandboxed site isolation limits access to PeerWeb storage, cookies, and application data.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section id="how-it-works" class="content-section how-section" aria-labelledby="how-heading">
+                <div class="section-heading">
+                    <p class="eyebrow">03 / Process</p>
+                    <h2 id="how-heading">From hash to host, in three steps</h2>
+                </div>
+                <ol class="steps-list">
+                    <li>
+                        <span>01</span>
+                        <div>
+                            <h3>Share a torrent</h3>
+                            <p>
+                                A creator selects a static site with an index.html file. WebTorrent packages it for
+                                peers.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span>02</span>
+                        <div>
+                            <h3>Connect directly</h3>
+                            <p>
+                                Another peer enters the info hash. Your browser finds peers and starts downloading
+                                resources.
+                            </p>
+                        </div>
+                    </li>
+                    <li>
+                        <span>03</span>
+                        <div>
+                            <h3>Keep it available</h3>
+                            <p>Seeding peers continue sharing the site. Cached resources provide a local fallback.</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+
+            <section id="security" class="content-section security-section" aria-labelledby="security-heading">
+                <div>
+                    <p class="eyebrow">04 / Safety</p>
+                    <h2 id="security-heading">Untrusted sites stay isolated.</h2>
+                    <p>
+                        Downloaded HTML is treated as untrusted content. It is sanitized and displayed without
+                        same-origin access to PeerWeb.
+                    </p>
+                </div>
+                <div class="security-code">
+                    <span>GENERAL</span><code>default-src 'none'</code><span>SANDBOX</span><code>opaque origin</code
+                    ><span>CONTENT</span><code>sanitized + no scripts</code>
+                </div>
+            </section>
+
+            <section id="faq" class="content-section faq-section" aria-labelledby="faq-heading">
+                <div class="section-heading">
+                    <p class="eyebrow">05 / Questions</p>
+                    <h2 id="faq-heading">Frequently asked</h2>
+                </div>
+                <details open>
+                    <summary>What is a torrent info hash?</summary>
+                    <p>
+                        A 40-character hexadecimal identifier for a WebTorrent. Paste it into the load field to connect
+                        to that site.
+                    </p>
+                </details>
+                <details>
+                    <summary>Do I need to run a server?</summary>
+                    <p>
+                        No central hosting server is required. Keep a PeerWeb tab open as a peer to help the network
+                        serve content.
+                    </p>
+                </details>
+                <details>
+                    <summary>Is it safe to open downloaded sites?</summary>
+                    <p>
+                        Treat downloaded sites as untrusted. PeerWeb sanitizes HTML and isolates sites without
+                        same-origin access, but always review sites from peers you do not trust.
+                    </p>
+                </details>
+            </section>
+        </main>
+
+        <section class="content-section create-section" aria-labelledby="create-site-heading">
+            <div class="section-heading">
+                <p class="eyebrow">06 / Share</p>
+                <h2 id="create-site-heading">Create and share a site</h2>
+                <p>Drop a website folder or select its files. The site must contain an index.html file.</p>
+            </div>
+            <div id="drop-zone" class="drop-zone">
+                <span>Drop website files here, or choose a folder to get started.</span>
+                <button id="select-folder" class="btn btn-secondary" type="button">Select folder</button>
+            </div>
+            <input type="file" id="folder-input" webkitdirectory style="display: none" />
+            <p class="drop-zone-help">You can also drop a .torrent file to view an existing site.</p>
+        </section>
+
+        <footer class="site-footer">
+            <div>
+                <a class="brand" href="https://peerweb.network/"
+                    ><span class="brand-mark" aria-hidden="true">✳</span>PeerWeb</a
+                >
+                <p>Direct connection. Decentralized by design.</p>
+            </div>
+            <div class="footer-meta">
+                <a href="https://github.com/Omodaka9375/peerweb">Source</a><a href="#security">Security</a
+                ><span>Apache-2.0</span>
+            </div>
+        </footer>
+
+        <section id="site-viewer" class="site-viewer hidden" aria-label="Website viewer">
+            <div class="viewer-toolbar">
+                <button id="back-to-peerweb" class="btn btn-secondary" type="button">← Back to PeerWeb</button
+                ><span><code id="current-hash"></code> <span id="cache-status"></span></span>
+            </div>
+            <iframe
+                id="site-frame"
+                class="site-frame"
+                title="PeerWeb website"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+                referrerpolicy="no-referrer"
+            ></iframe>
+        </section>
+        <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
+            <div class="loading-card">
+                <h2>Loading website</h2>
+                <div class="progress-container"><div id="loading-progress-bar" class="progress-bar"></div></div>
+                <div id="loading-progress-text" class="progress-text">Connecting to peers...</div>
                 <div id="peer-stats" class="peer-stats"></div>
             </div>
         </div>
-
-        <!-- Site Viewer -->
-        <div id="site-viewer" class="site-viewer hidden">
-            <!-- <div class="viewer-header">
-            <button id="back-to-peerweb" class="btn btn-back">← Back to PeerWeb</button>
-            <div class="viewer-info">
-                <span id="current-hash"></span>
-                <span id="cache-status"></span>
-            </div>
-        </div> -->
-            <iframe id="site-frame" class="site-frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
-        </div>
-
-        <!-- Torrent Creator Modal -->
-        <div id="torrent-modal" class="modal hidden">
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+        <div id="torrent-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="create-heading">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h3>📦 Advanced Torrent Creator</h3>
-                <button id="close-modal" class="close-btn">×</button>
-                </div>
-                <div class="modal-body">
-                    <p>Select your website files to create a torrent:</p>
-                    <input type="file" id="file-input" multiple webkitdirectory class="file-input" />
-                    <div id="file-list" class="file-list"></div>
-                    <button id="create-torrent-btn" class="btn btn-primary" disabled>Create Torrent</button>
-                    <div id="torrent-result" class="torrent-result hidden">
-                        <h4>✅ Torrent Created!</h4>
-                        <p>Hash: <code id="created-hash"></code></p>
-                        <p>URL: <code id="created-url"></code></p>
-                        <button id="copy-url" class="btn btn-secondary">Copy URL</button>
-                        <a id="download-torrent" class="btn btn-secondary" download="website.torrent"
-                            >Download .torrent</a
-                        >
-                    </div>
+                <button id="close-modal" class="close-btn" type="button" aria-label="Close">×</button>
+                <h2 id="create-heading">Create a torrent</h2>
+                <p>Select a folder containing an <code>index.html</code> file.</p>
+                <input type="file" id="file-input" multiple webkitdirectory class="file-input" />
+                <div id="file-list" class="file-list"></div>
+                <button id="create-torrent-btn" class="btn btn-primary" type="button" disabled>Create Torrent</button>
+                <div id="torrent-result" class="torrent-result hidden">
+                    <p>Hash: <code id="created-hash"></code></p>
+                    <p>URL: <code id="created-url"></code></p>
+                    <button id="copy-url" class="btn btn-secondary" type="button">Copy URL</button>
                 </div>
             </div>
         </div>
-
-        <!-- PeerWeb Application Script -->
-        <script src="./peerweb.min.js"></script>
+        <section id="upload-result" class="upload-result hidden" aria-label="Created torrent">
+            <p><strong>Hash:</strong> <code id="result-hash"></code></p>
+            <p><strong>PeerWeb URL:</strong> <code id="result-url"></code></p>
+            <button id="open-site" class="btn btn-primary" type="button">Open Site</button
+            ><button id="copy-link" class="btn btn-secondary" type="button">Copy Link</button>
+        </section>
+        <div id="upload-progress" class="upload-progress hidden" role="status">
+            <div id="upload-progress-text" class="progress-text">Processing files...</div>
+        </div>
+        <div id="debug-panel" class="debug-panel hidden">
+            <button id="close-debug" class="close-btn" type="button" aria-label="Close debug panel">×</button>
+            <div id="debug-content" class="debug-content"></div>
+        </div>
+        <script type="module" src="./app.js?v=4"></script>
     </body>
 </html>

@@ -1,0 +1,170 @@
+import { PEERWEB_CONFIG } from './config';
+
+const MEDIA_EXTENSIONS = [
+    '.mp4',
+    '.webm',
+    '.avi',
+    '.mov',
+    '.wmv',
+    '.flv',
+    '.mkv',
+    '.mp3',
+    '.wav',
+    '.ogg',
+    '.aac',
+    '.flac',
+    '.m4a',
+    '.gif'
+] as const;
+
+const TEXT_EXTENSIONS = ['.html', '.htm', '.css', '.js', '.mjs', '.json', '.txt', '.md', '.xml', '.svg'];
+
+const MIME_TYPES: Record<string, string> = {
+    html: 'text/html',
+    htm: 'text/html',
+    css: 'text/css',
+    js: 'text/javascript',
+    mjs: 'text/javascript',
+    json: 'application/json',
+    xml: 'application/xml',
+    txt: 'text/plain',
+    md: 'text/markdown',
+    pdf: 'application/pdf',
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    gif: 'image/gif',
+    svg: 'image/svg+xml',
+    webp: 'image/webp',
+    ico: 'image/x-icon',
+    woff: 'font/woff',
+    woff2: 'font/woff2',
+    ttf: 'font/ttf',
+    otf: 'font/otf',
+    eot: 'application/vnd.ms-fontobject',
+    mp4: 'video/mp4',
+    webm: 'video/webm',
+    avi: 'video/x-msvideo',
+    mov: 'video/quicktime',
+    mp3: 'audio/mpeg',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    aac: 'audio/aac',
+    flac: 'audio/flac',
+    m4a: 'audio/mp4'
+};
+
+export function sanitizeHash(hash: string): string {
+    return hash.replace(/[^a-fA-F0-9]/g, '').toLowerCase();
+}
+
+export function isValidTorrentHash(hash: string): boolean {
+    return /^[a-f0-9]{40}$/i.test(hash.trim());
+}
+
+export function torrentHashFromLocation(url: URL): string {
+    const queryHash = url.searchParams.get('orc') ?? '';
+    if (isValidTorrentHash(queryHash)) return queryHash.toLowerCase();
+    const pathHash = url.pathname.split('/').filter(Boolean).at(-1) ?? '';
+    return isValidTorrentHash(pathHash) ? pathHash.toLowerCase() : '';
+}
+
+export function getContentType(filename: string): string {
+    const extension = filename.split('.').pop()?.toLowerCase() ?? '';
+    return MIME_TYPES[extension] ?? 'application/octet-stream';
+}
+
+export function isMediaFile(filename: string): boolean {
+    const lower = filename.toLowerCase();
+    return MEDIA_EXTENSIONS.some((extension) => lower.endsWith(extension));
+}
+
+export function isTextFile(filename: string): boolean {
+    const lower = filename.toLowerCase();
+    return TEXT_EXTENSIONS.some((extension) => lower.endsWith(extension));
+}
+
+export function formatBytes(bytes: number): string {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 2)} ${units[index]}`;
+}
+
+export function normalizeRequestedPath(path: string): string {
+    const segments: string[] = [];
+    for (const segment of path.replaceAll('\\', '/').split('/')) {
+        if (!segment || segment === '.') continue;
+        if (segment === '..') segments.pop();
+        else segments.push(segment);
+    }
+    return segments.join('/');
+}
+
+export function resolveParentPath(basePath: string, relativePath: string): string {
+    const baseParts = basePath.split('/').filter(Boolean);
+    for (const part of relativePath.split('/')) {
+        if (part === '..') baseParts.pop();
+        else if (part !== '.') baseParts.push(part);
+    }
+    return baseParts.join('/');
+}
+
+export function virtualResourceUrl(
+    originalUrl: string,
+    basePath: string,
+    hash: string,
+    indexBasePath = ''
+): string | null {
+    let cleanUrl = (originalUrl.split('?')[0] ?? '').split('#')[0] ?? '';
+    if (cleanUrl.startsWith('./')) cleanUrl = cleanUrl.slice(2);
+    let path: string;
+    if (cleanUrl.startsWith('../')) path = resolveParentPath(basePath || indexBasePath, cleanUrl);
+    else if (!cleanUrl.startsWith('/')) path = `${basePath}${cleanUrl}`;
+    else path = cleanUrl.slice(1);
+    path = normalizeRequestedPath(path);
+    if (!path) return null;
+    return `/peerweb-site/${hash}/${path.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+export function parseByteRange(
+    rangeHeader: string | null,
+    fileSize: number
+): { start: number; end: number } | null | 'invalid' {
+    if (!rangeHeader) return null;
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (!match || fileSize <= 0 || (!match[1] && !match[2])) return 'invalid';
+    let start: number;
+    let end: number;
+    if (!match[1]) {
+        const suffixLength = Number(match[2]);
+        if (suffixLength <= 0) return 'invalid';
+        start = Math.max(fileSize - suffixLength, 0);
+        end = fileSize - 1;
+    } else {
+        start = Number(match[1]);
+        end = match[2] ? Number(match[2]) : fileSize - 1;
+        if (start >= fileSize || end < start) return 'invalid';
+        end = Math.min(end, fileSize - 1);
+    }
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return 'invalid';
+    return { start, end };
+}
+
+export function calculateProcessingTimeout(torrent: { length: number; files: unknown[] }): number {
+    const sizeMB = torrent.length / (1024 * 1024);
+    const timeout =
+        PEERWEB_CONFIG.processingTimeoutBase +
+        sizeMB * PEERWEB_CONFIG.processingTimeoutPerMB +
+        torrent.files.length * PEERWEB_CONFIG.processingTimeoutPerFile;
+    return Math.floor(
+        Math.min(PEERWEB_CONFIG.processingTimeoutMax, Math.max(PEERWEB_CONFIG.processingTimeoutMin, timeout))
+    );
+}
+
+export function calculateOptimalPieceLength(totalSize: number): number {
+    if (totalSize < PEERWEB_CONFIG.pieceSize16MB) return PEERWEB_CONFIG.pieceSize16KB;
+    if (totalSize < PEERWEB_CONFIG.pieceSize256MB) return PEERWEB_CONFIG.pieceSize32KB;
+    if (totalSize < PEERWEB_CONFIG.pieceSize1GB) return PEERWEB_CONFIG.pieceSize256KB;
+    return PEERWEB_CONFIG.pieceSize1MB;
+}

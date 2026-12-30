@@ -1,344 +1,237 @@
-# 🪐 PeerWeb 🪐
+# PeerWeb
 
-**🌏 Decentralized website hosting powered by WebTorrent 🌏**
+**Decentralized website hosting powered by WebTorrent.**
 
-[PeerWeb](https://peerweb.lol) enables truly decentralized, censorship-resistant website hosting through peer-to-peer networks. Upload your static websites and share them globally without relying on centralized servers or paying hosting fees.
+[PeerWeb](https://peerweb.network/) allows people to publish static websites through peer-to-peer networks. Website files are shared as torrents and loaded directly from peers, without a central hosting server or hosting fees.
 
-<img width="1356" height="957" alt="image" src="https://github.com/user-attachments/assets/9b47f09d-e2ca-4b82-a936-ff8445d8a4fa" />
+> **Availability requires peers.** A website remains available only while at least one peer is seeding it. Keep the publishing tab open to help share the site.
 
-## Link demos
+## Features
 
-- **Main Page** - [https://peerweb.lol](https://peerweb.lol)
+- Drag and drop a website folder, or choose a folder with the file picker.
+- Create a torrent and share a PeerWeb URL or torrent info hash.
+- Load websites by entering a 40-character torrent info hash.
+- Cache non-media sites in IndexedDB for faster repeat visits.
+- Serve downloaded files through a service worker, including byte-range requests.
+- See real-time download progress and peer statistics.
+- Sanitize downloaded HTML and isolate each site from PeerWeb's origin.
+- Use PeerWeb as an installable Progressive Web App.
+- Use a responsive interface on desktop and mobile devices.
 
-- **Functionality Demo with local resources** - [https://peerweb.lol/?orc=90c020bd252639622a14895a0fad713b91e0130c](https://peerweb.lol/?orc=90c020bd252639622a14895a0fad713b91e0130c)
+## Quick start
 
-- **SomaFM on PeerWeb** - [https://peerweb.lol/?orc=908d19242ae1461f333a516d1f8b89c13ef2d259](https://peerweb.lol/?orc=908d19242ae1461f333a516d1f8b89c13ef2d259)
-- **Chess on PeerWeb** - [https://peerweb.lol/?orc=525bad84c4637cc49b47e3b9a5e3e9bd6a6dc398](https://peerweb.lol/?orc=525bad84c4637cc49b47e3b9a5e3e9bd6a6dc398)
+### Host a website
 
-- **Text Editor app on PeerWeb** - [https://peerweb.lol/?orc=4e5f1204dcec68195bfcc89f9410a0b70a0ddfac](https://peerweb.lol/?orc=4e5f1204dcec68195bfcc89f9410a0b70a0ddfac)
+1. Open [PeerWeb](https://peerweb.network/).
+2. Drop a website folder onto the page, or select **Select folder**.
+3. Make sure the folder contains `index.html` and all required assets.
+4. Choose **Create Torrent** and wait for the sharing URL.
+5. Keep the publishing tab open and seeding.
+6. Share the displayed PeerWeb URL and torrent info hash.
 
-- **Markdown Editor on PeerWeb** - [https://peerweb.lol/?orc=59587ae54c2cc2cf1b0419728ab5625fd7c54fdf](https://peerweb.lol/?orc=59587ae54c2cc2cf1b0419728ab5625fd7c54fdf)
+### Load a website
 
-## ✨ Features
+1. Copy a 40-character hexadecimal torrent info hash.
+2. Paste it into the **Torrent info hash** field and select **Load site**.
+3. Alternatively, open `https://peerweb.network/?orc=HASH`, replacing `HASH` with the info hash.
+4. Wait for peers to provide the files. The site must contain an `index.html` file.
+5. Keep the PeerWeb tab open while viewing or using the site.
 
-### 🚀 Core Features
+### Website requirements
 
-- **Drag & Drop Upload** - Simply drag your website folder
-- **Instant Sharing** - Get a shareable PeerWeb link immediately
-- **Zero Hosting Costs** - No servers, no monthly fees, completely free
-- **Censorship Resistant** - Distributed across peer-to-peer networks
-- **Always Available** - Works as long as there are online peers
+Your website should:
 
-### 💾 Smart Technology
+- Contain static content, such as HTML, CSS, images, fonts, and other assets.
+- Include `index.html` in the site's root directory.
+- Use relative paths for internal resources.
+- Avoid server-side processing and dynamic application backends.
+- Work without embedded scripts or same-origin access to PeerWeb data.
 
-- **Intelligent Caching** - Lightning-fast loading with IndexedDB storage
-- **Service Worker Magic** - Seamless resource loading and offline support
-- **Progress Tracking** - Real-time download progress and peer statistics
-- **Auto Cleanup** - Expired cache automatically cleaned after 7 days
+PeerWeb sanitizes downloaded HTML and removes script elements, iframes, embedded objects, and unsafe attributes. Interactive sites that depend on custom JavaScript may not work as intended.
 
-### 🛡️ Security & Safety
+## How it works
 
-- **XSS Protection** - All HTML sanitized with DOMPurify
-- **Hash Sanitization** - Torrent hashes sanitized to prevent XSS attacks
-- **Sandboxed Execution** - Sites run in isolated iframe environments
-- **Content Validation** - All resources validated before display
-- **External Link Preservation** - Social media and external links work normally
-- **Memory Leak Prevention** - Automatic cleanup of timeouts and object URLs
+### Upload and seeding
 
-### 🎯 User Experience
+1. PeerWeb packages the selected files with WebTorrent.
+2. WebTorrent creates a torrent info hash that identifies the site.
+3. The publishing browser seeds the files to other peers.
+4. The generated PeerWeb URL contains the info hash in an `orc` query parameter.
 
-- **Toast Notifications** - Non-blocking, user-friendly notifications
-- **Quick Upload Interface** - Prominent drag-and-drop area
-- **Advanced Torrent Creator** - Full-featured torrent creation tools
-- **Debug Mode** - Detailed logging for developers and troubleshooting
-- **PWA Support** - Install as a Progressive Web App on any device
-- **Mobile Friendly** - Responsive design works on all devices
+### Downloading and display
 
-## 🚀 Quick Start
+1. A visitor enters the torrent info hash.
+2. WebTorrent discovers peers and downloads the website files.
+3. The application reads each file buffer and sanitizes the HTML.
+4. Internal resource URLs are rewritten to PeerWeb's site path.
+5. The service worker serves files from `/peerweb-site/HASH/` and supports HTTP byte ranges.
+6. Small non-media sites are cached in IndexedDB. Records expire after seven days.
 
-### 1. Host a Website
+Media-heavy sites and other resources above the cache threshold are loaded without being stored in the site cache.
 
-1. Open [PeerWeb.lol](https://peerweb.lol) in your browser
-2. Drag your website folder to the upload area
-3. Get your unique PeerWeb URL, and keep the tab open
-4. Share the link with anyone, anywhere!
+## Security model
 
-### 2. Load a Website
+Downloaded websites are untrusted. PeerWeb uses several isolation layers:
 
-1. Enter a torrent hash in the load field
-2. Or use a PeerWeb URL: `https://peerweb.lol?orc=HASH`
-3. Website loads directly from the peer network
+- DOMPurify sanitizes downloaded HTML.
+- Script elements, iframes, objects, embeds, frames, and `srcdoc` are removed.
+- The site iframe omits `allow-same-origin`, creating an opaque origin.
+- PeerWeb storage, cookies, and application data are not shared with the site.
+- Resource responses include `X-Content-Type-Options: nosniff`.
+- Request paths are decoded and checked for directory traversal.
 
-### 3. Debug & Develop
+Only view sites from peers you trust. Do not enter passwords, personal information, private keys, or other sensitive data into a hosted site.
 
-Add `&debug=true` to any PeerWeb URL for detailed logging:
+## Development setup
 
+### Requirements
+
+- Node.js 20 or newer. Node.js 22 is recommended.
+- pnpm 10.
+- A modern browser with service worker, ES module, IndexedDB, and WebTorrent support.
+
+Install dependencies:
+
+```sh
+pnpm install
 ```
-https://peerweb.lol?orc=ABC123...&debug=true
+
+Start the development server and watch for changes:
+
+```sh
+pnpm run dev
 ```
 
-## 📋 Website Requirements
+Open `http://localhost:4173`. Using `localhost` or `127.0.0.1` provides a trustworthy context for service workers.
 
-Your websites should be:
+Run a production build:
 
-- ✅ **Static content only** (HTML, CSS, JS, images, fonts, etc.)
-- ✅ **Include index.html** (in root)
-- ✅ **Use relative paths** for all internal resources
-- ✅ **Responsive design** recommended for best experience
-
-## 🏗️ Project Structure
-
+```sh
+pnpm run build
 ```
+
+The generated site is written to `dist/`. You can serve that directory with any static HTTP server. The included `pnpm start` command also serves `dist/` on port 8000.
+
+Run all checks:
+
+```sh
+pnpm run verify
+```
+
+Individual checks are available through:
+
+```sh
+pnpm run typecheck
+pnpm run lint
+pnpm run format:check
+pnpm run test
+```
+
+Unit tests use Vitest and happy-dom. Browser smoke checks cover the production bundle in Browserr.
+
+## Project structure
+
+```text
 peerweb/
-├── index.html          # Main application interface
-├── peerweb.js          # Core PeerWeb functionality
-├── peerweb.min.js      # Minified version
-├── peerweb-sw.js       # Service Worker for resource handling
-├── manifest.json       # PWA manifest for installable web app
-└── README.md           # This file
+|-- index.html              Main application interface
+|-- styles.css             Landing page and application styles
+|-- manifest.json          Web application manifest
+|-- package.json           Scripts and dependencies
+|-- src/
+|   |-- app.ts             Browser application and UI state
+|   |-- torrent.ts         WebTorrent downloads, caching, and seeding
+|   |-- html.ts            HTML sanitization and resource rewriting
+|   |-- service-worker.ts  Resource serving and byte-range handling
+|   |-- cache.ts           IndexedDB site cache
+|   |-- utils.ts           Hash, path, content-type, and range utilities
+|-- tests/unit/            Vitest unit tests
+|-- scripts/
+|   |-- build.mjs          Production and watch builds
+|   |-- dev.mjs            Development server orchestration
+|   `-- serve-dist.mjs     Local static-file server
+`-- dist/                   Production output
 ```
 
-## 🌐 How It Works
+TypeScript is strict for application and worker code. esbuild produces browser bundles, with the required browser polyfills for WebTorrent.
 
-### The Magic Behind PeerWeb
+## Browser support
 
-1. **Upload Process**
-    - Your website files are packaged into a BitTorrent torrent
-    - A unique hash identifies your site across the network
-    - Files are seeded from your browser to the peer network
+PeerWeb targets current versions of Chrome, Edge, Firefox, and Safari with:
 
-2. **Loading Process**
-    - Service Worker intercepts resource requests
-    - Files are downloaded via WebTorrent from multiple peers
-    - Content is cached locally for instant future access
+- ES modules
+- Service workers
+- IndexedDB
+- WebTorrent browser support
+- Secure-context support through HTTPS or localhost
 
-3. **Security Layer**
-    - All HTML content sanitized with DOMPurify
-    - Torrent hashes sanitized to prevent XSS
-    - Sites run in sandboxed iframe
-    - External links preserved and functional
-    - Automatic memory cleanup on page unload
+Internet Explorer is not supported.
 
-## 🚀 Advanced Usage
+Service workers are required for normal site display. If your browser reports that service workers are unavailable, open PeerWeb through `localhost` or HTTPS and check that your browser allows service workers.
 
-### Debug Mode
+## Troubleshooting
 
-Enable detailed logging by adding `&debug=true` to any URL:
+### Site is incomplete
 
-```javascript
-// Example debug output
-[PeerWeb:DEBUG] Loading site with hash: abc123...
-[PeerWeb:INFO] Found 15 files in torrent
-[PeerWeb:DEBUG] Processing site early (95% complete)
-[PeerWeb SW] Serving file: styles.css (2.4KB)
-```
+Make sure at least one seeding peer is online. Wait for the complete torrent to download, then retry. If a required file cannot be read, the application reports the affected files.
 
-### Production vs Development
+### This torrent does not contain an index.html file
 
-PeerWeb automatically detects the environment:
+Select a website folder that contains `index.html` in its root directory and create a new torrent.
 
-- **Production** (peerweb.lol): Only shows warnings and errors
-- **Development** (localhost): Shows all debug information
+### Service workers are unavailable
 
-### Progressive Web App
+Use `http://localhost:4173` for local development instead of an insecure non-local address. For a remote deployment, use HTTPS.
 
-Install PeerWeb on any device:
+### A website looks outdated
 
-1. Visit [PeerWeb.lol](https://peerweb.lol)
-2. Look for "Install" or "Add to Home Screen" in your browser
-3. Use PeerWeb like a native application
+Open **Clear cache**, remove the cached site, and load it again from the peers.
 
-Features when installed:
+### The website has no interactivity
 
-- Standalone app window
-- App icon on home screen/desktop
-- Faster loading with caching
-- Offline access to cached sites
+Downloaded script elements and embedded documents are intentionally removed. Use static HTML and CSS, or host interactive applications separately.
 
-## 🤝 Contributing
+### Offline access
 
-We welcome contributions! Here's how you can help:
+A site already stored in the cache may be available offline when its service worker is active. A new site still requires peers and an initial successful download.
 
-### 🐛 Report Bugs
+## Contributing
 
-- Use the [Issues](https://github.com/Omodaka9375/peerweb/issues) tab
-- Include browser version, steps to reproduce, and error messages
-- Enable debug mode for detailed logs
+Contributions are welcome. Use the [GitHub issue tracker](https://github.com/Omodaka9375/peerweb/issues) to report bugs or suggest features.
 
-### 💡 Suggest Features
+When submitting a pull request:
 
-- Open a [Feature Request](https://github.com/Omodaka9375/peerweb/issues/new)
-- Describe the use case and expected behavior
-- Check existing issues to avoid duplicates
+1. Fork the repository.
+2. Create a feature branch.
+3. Make focused changes and add tests where appropriate.
+4. Run `pnpm run verify`.
+5. Describe the problem, solution, and testing performed.
 
-### 🔧 Submit Code
+Please include browser and operating system details when reporting browser-specific issues.
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make your changes and test thoroughly
-4. Submit a Pull Request with detailed description
+## Frequently asked questions
 
-### 📝 Improve Documentation
+**How long do sites stay available?**
+Sites remain available as long as at least one peer is seeding them. Browser-based seeding stops when the publishing tab closes.
 
-- Fix typos or unclear instructions
-- Add examples and use cases
-- Translate to other languages
+**Can I update my website?**
+Yes. Publish the updated files as a new torrent and share the new info hash.
 
-## 📖 Documentation
+**Is there a file size limit?**
+There is no application-enforced size limit for downloads, but large sites may load slowly or depend on better peer availability.
 
-### Browser Support
+**Can I use a custom domain?**
+Yes. Deploy PeerWeb on your own domain. Service workers and secure contexts require HTTPS in production.
 
-- ✅ **Chrome/Chromium** 60+ (Recommended)
-- ✅ **Firefox** 55+
-- ✅ **Safari** 11+
-- ✅ **Edge** 79+
-- ❌ Internet Explorer (Not supported)
+**Does PeerWeb use a central hosting server?**
+The application is served as static files, but the website content is shared directly through WebTorrent peers rather than a central website host.
 
-### WebTorrent Compatibility
+## License
 
-- Uses WebTorrent for browser-based torrenting
-- Compatible with standard BitTorrent protocol
-- Supports DHT, PEX, and WebRTC connections
+PeerWeb is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
 
-### Limitations
+## Acknowledgments
 
-- **Static sites only** - No server-side processing
-- **Browser hosting** - Sites available while browser tab is open
-- **Peer dependency** - Requires active peers for availability
-- **Large files** - May be slow for sites with many large assets
-
-## 🔒 Security
-
-### Content Sanitization
-
-Multi-layer XSS protection:
-
-- **HTML Sanitization** - All HTML content sanitized with DOMPurify
-- **Hash Sanitization** - Torrent hashes stripped of non-hex characters
-- **Script Injection Prevention** - Malicious scripts blocked
-- **Dangerous Elements** - Unsafe HTML elements and attributes removed
-
-### Sandboxed Execution
-
-Websites run in sandboxed iframes with restrictions:
-
-```html
-<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
-```
-
-### External Resource Handling
-
-- External links (social media, email, etc.) work normally
-- CDN resources and external stylesheets load properly
-- Only internal site resources are processed through PeerWeb
-
-## 🌟 Use Cases
-
-### 📝 Personal Websites
-
-- Portfolio sites
-- Blogs and documentation
-- Landing pages
-- Resume/CV sites
-
-### 🎨 Creative Projects
-
-- Art galleries
-- Photography portfolios
-- Interactive demos
-- Games and experiments
-
-### 📚 Educational Content
-
-- Course materials
-- Tutorials and guides
-- Research publications
-- Student projects
-
-### 🌍 Censorship Resistance
-
-- News and journalism
-- Political content
-- Whistleblowing platforms
-- Freedom of speech tools
-
-## 🏆 Desktop Clients
-
-For permanent hosting without keeping browser tabs open:
-
-- 🪟 **Windows** - PeerWeb Desktop (Coming Soon)
-- 🍎 **macOS** - PeerWeb Desktop (Coming Soon)
-- 🐧 **Linux** - PeerWeb Desktop (Coming Soon)
-
-## 📊 Technical Specifications
-
-### Supported File Types
-
-- **Documents**: HTML, CSS, JavaScript, JSON, XML
-- **Images**: PNG, JPEG, GIF, SVG, WebP, ICO
-- **Fonts**: WOFF, WOFF2, TTF, OTF, EOT
-- **Media**: MP4, WebM, MP3, WAV
-- **Other**: PDF and various binary formats
-
-### Performance
-
-- **Caching**: IndexedDB with 7-day expiration
-- **Loading**: Progressive loading with 95% threshold
-- **Piece Size**: Optimized based on total site size
-- **Timeout**: 5-second request timeout with fallbacks
-- **Memory Management**: Automatic cleanup of timeouts and object URLs
-- **Resource Tracking**: All setTimeout calls tracked and cleaned up
-
-### Network
-
-- **Trackers**: 7+ built-in BitTorrent trackers
-- **Protocols**: WebRTC, WebSocket, HTTP fallback
-- **DHT**: Distributed Hash Table support
-- **PEX**: Peer Exchange for discovery
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **[WebTorrent](https://webtorrent.io/)** - Browser-based BitTorrent implementation
-- **[DOMPurify](https://github.com/cure53/DOMPurify)** - XSS sanitizer for HTML
-- **BitTorrent Protocol** - Peer-to-peer file sharing foundation
-- **Service Workers** - Enabling offline-first web applications
-
-## 📞 Support
-
-### Getting Help
-
-- 📖 **Documentation**: Check this README and inline code comments
-- 🐛 **Bug Reports**: Use GitHub Issues with debug logs
-- 💬 **Community**: Join discussions in GitHub Discussions
-- 📧 **Contact**: Create an issue for direct support
-
-### Frequently Asked Questions
-
-**Q: How long do sites stay available?**
-A: Sites remain available as long as at least one peer is seeding them.
-
-**Q: Can I update my website?**
-A: Create a new torrent for updates. The hash will change with new content.
-
-**Q: Is there a file size limit?**
-A: No hard limits, but larger sites may load slower due to peer availability.
-
-**Q: Can I use custom domains?**
-A: Yes! Deploy PeerWeb to your domain and use `?orc=HASH` parameters.
-
-**Q: Does it work offline?**
-A: Cached sites work offline. New sites require internet for initial download.
-
----
-
-<div align="center">
-
-**🌟 Star this project if you find it useful! 🌟**
-
-Made with ❤️ for the decentralized web
-
-</div>
+- [WebTorrent](https://webtorrent.io/) for browser-based BitTorrent support.
+- [DOMPurify](https://github.com/cure-53/DOMPurify) for HTML sanitization.
+- The BitTorrent protocol for peer-to-peer file sharing.
+- Browser service workers for local resource serving.

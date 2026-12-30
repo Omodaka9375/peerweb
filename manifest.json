@@ -1,56 +1,16 @@
 {
-  "name": "PeerWeb - Decentralized Website Hosting",
-  "short_name": "PeerWeb",
-  "description": "Host and share websites using WebTorrent technology. Decentralized, censorship-resistant, and always available.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#504ba2",
-  "theme_color": "#66d4ea",
-  "orientation": "any",
-  "scope": "/",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🪐</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🪐</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ],
-  "categories": ["utilities", "productivity", "social"],
-  "screenshots": [],
-  "shortcuts": [
-    {
-      "name": "Upload Website",
-      "short_name": "Upload",
-      "description": "Upload a new website to PeerWeb",
-      "url": "/#upload",
-      "icons": []
-    },
-    {
-      "name": "Load Site",
-      "short_name": "Load",
-      "description": "Load an existing PeerWeb site",
-      "url": "/#load",
-      "icons": []
-    }
-  ],
-  "share_target": {
-    "action": "/share",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
+    "name": "PeerWeb - Decentralized Website Hosting",
+    "short_name": "PeerWeb",
+    "description": "Connect directly without intermediaries. Decentralized website hosting powered by WebTorrent.",
+    "start_url": "./",
+    "display": "standalone",
+    "background_color": "#f7f7f5",
+    "theme_color": "#181818",
+    "icons": [
         {
-          "name": "files",
-          "accept": ["text/html", ".torrent", "application/x-bittorrent"]
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23181818'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='42' fill='white'%3E*P%3C/text%3E%3C/svg%3E",
+            "sizes": "any",
+            "type": "image/svg+xml"
         }
-      ]
-    }
-  }
+    ]
 }
