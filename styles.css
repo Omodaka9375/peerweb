@@ -102,12 +102,7 @@ button:disabled {
     place-items: center;
     width: 1.65rem;
     height: 1.65rem;
-    color: #101013;
-    background: var(--ink);
-    border-radius: 50%;
-    font-size: 0.9rem;
-    line-height: 1;
-    transform: translateY(-1px);
+    background: url('./logo-glyph.svg') center / contain no-repeat;
 }
 .main-nav {
     display: flex;

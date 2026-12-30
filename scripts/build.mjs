@@ -52,7 +52,14 @@ await Promise.all([
     cp('index.html', 'dist/index.html', { force: true }),
     cp('styles.css', 'dist/styles.css'),
     cp('manifest.json', 'dist/manifest.json'),
-    cp('og-image.png', 'dist/og-image.png')
+    cp('og-image.png', 'dist/og-image.png'),
+    cp('favicon.ico', 'dist/favicon.ico'),
+    cp('favicon-32.png', 'dist/favicon-32.png'),
+    cp('apple-touch-icon.png', 'dist/apple-touch-icon.png'),
+    cp('icon-192.png', 'dist/icon-192.png'),
+    cp('icon-512.png', 'dist/icon-512.png'),
+    cp('assets/logo/peerweb-mark.svg', 'dist/logo.svg'),
+    cp('assets/logo/peerweb-mark-glyph.svg', 'dist/logo-glyph.svg')
 ]);
 
 const appOptions = {

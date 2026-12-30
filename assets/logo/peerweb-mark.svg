@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="PeerWeb">
+    <title>PeerWeb</title>
+    <rect width="64" height="64" rx="14" fill="#101013" />
+    <g>
+        <circle cx="32" cy="32" r="21.0" fill="#f2f2f0" />
+        <path d="M32.00 32.00 L43.26 38.50" stroke="#101013" stroke-width="4.4" stroke-linecap="round" />
+        <path d="M32.00 32.00 L20.74 25.50" stroke="#101013" stroke-width="4.4" stroke-linecap="round" />
+        <path d="M32.00 32.00 L20.74 38.50" stroke="#101013" stroke-width="4.4" stroke-linecap="round" />
+        <path d="M32.00 32.00 L43.26 25.50" stroke="#101013" stroke-width="4.4" stroke-linecap="round" />
+        <path d="M32.00 32.00 L32.00 19.00" stroke="#9d8cf0" stroke-width="4.4" stroke-linecap="round" />
+        <path d="M32.00 32.00 L32.00 45.00" stroke="#9d8cf0" stroke-width="4.4" stroke-linecap="round" />
+    </g>
+</svg>
