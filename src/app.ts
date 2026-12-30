@@ -147,25 +147,10 @@ class PeerWeb {
         });
         byId('back-to-peerweb').addEventListener('click', () => this.showMainContent());
         byId('clear-cache').addEventListener('click', () => void this.clearCache());
-        byId('create-torrent').addEventListener('click', () => setHidden('torrent-modal', false));
-        byId('close-modal').addEventListener('click', () => setHidden('torrent-modal', true));
         byId('close-debug').addEventListener('click', () => {
             this.logger.setDebug(false);
             setHidden('debug-panel', true);
         });
-        byId<HTMLInputElement>('file-input').addEventListener('change', (event) => {
-            const input = event.currentTarget as HTMLInputElement;
-            const files = Array.from(input.files ?? []);
-            const list = byId('file-list');
-            list.replaceChildren();
-            for (const file of files) {
-                const row = document.createElement('div');
-                row.textContent = `${file.webkitRelativePath || file.name} (${formatBytes(file.size)})`;
-                list.append(row);
-            }
-            byId<HTMLButtonElement>('create-torrent-btn').disabled = files.length === 0;
-        });
-        byId('create-torrent-btn').addEventListener('click', () => void this.createTorrent());
         byId<HTMLInputElement>('folder-input').addEventListener('change', (event) => {
             const input = event.currentTarget as HTMLInputElement;
             void this.seedFiles(Array.from(input.files ?? []));
@@ -181,7 +166,6 @@ class PeerWeb {
             else void this.seedFiles(files);
         });
         byId('copy-link').addEventListener('click', () => void this.copyText(byId('result-url').textContent ?? ''));
-        byId('copy-url').addEventListener('click', () => void this.copyText(byId('created-url').textContent ?? ''));
         byId('open-site').addEventListener('click', () => {
             const hash = byId('result-hash').textContent;
             if (hash) window.open(`${location.origin}/${hash}`, '_blank', 'noopener');
@@ -213,22 +197,6 @@ class PeerWeb {
             setHidden('upload-result', false);
         } catch (error) {
             this.toast.error(`Could not open torrent: ${error instanceof Error ? error.message : String(error)}`);
-        }
-    }
-
-    private async createTorrent(): Promise<void> {
-        const input = byId<HTMLInputElement>('file-input');
-        const files = Array.from(input.files ?? []);
-        const button = byId<HTMLButtonElement>('create-torrent-btn');
-        button.disabled = true;
-        try {
-            const torrent = await this.torrents.seed(files);
-            this.showTorrentResult(torrent, byId('created-hash'), byId('created-url'), byId('torrent-result'));
-            setHidden('torrent-result', false);
-        } catch (error) {
-            this.toast.error(error instanceof Error ? error.message : String(error));
-        } finally {
-            button.disabled = false;
         }
     }
 

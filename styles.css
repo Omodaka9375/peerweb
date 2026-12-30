@@ -609,23 +609,6 @@ button:disabled {
     border: 0;
     background: transparent;
 }
-.modal {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: #181818bb;
-}
-.modal-content {
-    position: relative;
-    width: min(600px, 100%);
-    max-height: 85vh;
-    overflow: auto;
-    padding: 2rem;
-    background: var(--paper);
-}
 .close-btn {
     position: absolute;
     top: 0.5rem;
@@ -633,15 +616,6 @@ button:disabled {
     border: 0;
     background: transparent;
     font-size: 1.3rem;
-}
-.file-list {
-    max-height: 180px;
-    overflow: auto;
-    margin: 1rem 0;
-}
-.file-list div {
-    padding: 0.25rem;
-    font-size: 0.75rem;
 }
 .upload-result,
 .upload-progress {

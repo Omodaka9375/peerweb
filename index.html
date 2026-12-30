@@ -94,7 +94,7 @@
                         </button>
                     </div>
                     <div class="action-row">
-                        <button id="create-torrent" class="btn btn-secondary" type="button">Create torrent</button>
+                        <a id="create-torrent" class="btn btn-secondary" href="#create">Create torrent</a>
                         <button id="clear-cache" class="btn btn-text" type="button">Clear cache</button>
                     </div>
                 </div>
@@ -207,7 +207,7 @@
             </section>
         </main>
 
-        <section class="content-section create-section" aria-labelledby="create-site-heading">
+        <section id="create" class="content-section create-section" aria-labelledby="create-site-heading">
             <div class="section-heading">
                 <p class="eyebrow">06 / Share</p>
                 <h2 id="create-site-heading">Create and share a site</h2>
@@ -256,21 +256,6 @@
             </div>
         </div>
         <div id="toast-container" class="toast-container" aria-live="polite"></div>
-        <div id="torrent-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="create-heading">
-            <div class="modal-content">
-                <button id="close-modal" class="close-btn" type="button" aria-label="Close">×</button>
-                <h2 id="create-heading">Create a torrent</h2>
-                <p>Select a folder containing an <code>index.html</code> file.</p>
-                <input type="file" id="file-input" multiple webkitdirectory class="file-input" />
-                <div id="file-list" class="file-list"></div>
-                <button id="create-torrent-btn" class="btn btn-primary" type="button" disabled>Create Torrent</button>
-                <div id="torrent-result" class="torrent-result hidden">
-                    <p>Hash: <code id="created-hash"></code></p>
-                    <p>URL: <code id="created-url"></code></p>
-                    <button id="copy-url" class="btn btn-secondary" type="button">Copy URL</button>
-                </div>
-            </div>
-        </div>
         <section id="upload-result" class="upload-result hidden" aria-label="Created torrent">
             <p><strong>Hash:</strong> <code id="result-hash"></code></p>
             <p><strong>PeerWeb URL:</strong> <code id="result-url"></code></p>
