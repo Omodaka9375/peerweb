@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>PeerWeb OG image</title>
+        <link rel="stylesheet" href="styles.css" />
+        <style>
+            html,
+            body {
+                width: 1200px;
+                height: 630px;
+                overflow: hidden;
+            }
+            .og-frame {
+                width: 1200px;
+                height: 630px;
+                display: grid;
+                align-content: center;
+                border-top: 1px solid var(--line);
+                border-bottom: 1px solid var(--line);
+                background: radial-gradient(circle at 78% 42%, #9d8cf01f, transparent 55%), var(--paper);
+            }
+            .og-frame .landing-hero {
+                width: 100%;
+                min-height: 0;
+                margin: 0;
+                padding: 3rem 4rem;
+                gap: 3.5rem;
+            }
+            .og-frame .hero-visual {
+                min-height: 420px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="og-frame">
+            <section class="landing-hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">Decentralized by design · WebTorrent powered</p>
+                    <h1>
+                        <span class="hero-line">Connect directly.</span
+                        ><span class="hero-line">No intermediaries.</span>
+                    </h1>
+                    <p class="hero-description">
+                        PeerWeb empowers communities with direct, censorship-resistant website hosting. No central
+                        servers. No gatekeepers. Just peers sharing resources.
+                    </p>
+                    <div class="hero-stats">
+                        <div><strong>01</strong><span>Direct peer connections</span></div>
+                        <div><strong>02</strong><span>No central infrastructure</span></div>
+                        <div><strong>03</strong><span>Censorship resistant</span></div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="network-core">
+                        <span class="network-core-label">P2P</span><span>Direct connection</span>
+                    </div>
+                    <div class="peer-node peer-node-one"><span></span>Peer 01</div>
+                    <div class="peer-node peer-node-two"><span></span>Peer 02</div>
+                    <div class="peer-node peer-node-three"><span></span>Peer 03</div>
+                    <div class="connection-line"></div>
+                    <div class="hero-terminal">
+                        <span class="terminal-dot"></span><code>peerweb.network/9f2c...</code><strong>Connected</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </body>
+</html>

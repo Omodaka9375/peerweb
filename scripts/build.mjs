@@ -51,12 +51,13 @@ await mkdir('dist', { recursive: true });
 await Promise.all([
     cp('index.html', 'dist/index.html', { force: true }),
     cp('styles.css', 'dist/styles.css'),
-    cp('manifest.json', 'dist/manifest.json')
+    cp('manifest.json', 'dist/manifest.json'),
+    cp('og-image.png', 'dist/og-image.png')
 ]);
 
 const appOptions = {
     ...common,
-        plugins: [cspSafePolyfills, appPolyfills],
+    plugins: [cspSafePolyfills, appPolyfills],
     entryPoints: ['src/app.ts'],
     outfile: 'dist/app.js'
 };

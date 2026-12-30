@@ -9,6 +9,7 @@
         "start": "http-server dist -p 8000 -c-1",
         "dev": "node scripts/dev.mjs",
         "build": "node scripts/build.mjs",
+        "og": "node scripts/og-capture.mjs",
         "watch": "node scripts/build.mjs --watch",
         "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit",
         "check": "pnpm run typecheck",
