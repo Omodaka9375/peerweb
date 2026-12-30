@@ -505,9 +505,10 @@ button:disabled {
     font-size: 0.75rem;
 }
 .faq-section {
-    max-width: 900px;
+    max-width: none;
 }
 .faq-section details {
+    max-width: 900px;
     border-top: 1px solid var(--line);
 }
 .faq-section details:last-child {
