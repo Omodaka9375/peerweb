@@ -47,6 +47,7 @@ class PeerWeb {
         );
         this.logger.setDebug(new URLSearchParams(location.search).get('debug') === 'true');
         this.bindEvents();
+        this.startPeerOrbit();
         if ('serviceWorker' in navigator) void this.initialize();
         else {
             const hash = torrentHashFromLocation(new URL(location.href));
@@ -135,6 +136,44 @@ class PeerWeb {
         const worker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
         worker?.postMessage({ type: 'SITE_UNLOADED' });
         history.replaceState(null, '', location.pathname);
+    }
+
+    private startPeerOrbit(): void {
+        const visual = document.querySelector<HTMLElement>('.hero-visual');
+        const peers = Array.from(document.querySelectorAll<HTMLElement>('.hero-visual .peer-node'));
+        if (!visual || peers.length === 0) return;
+        visual.classList.add('orbit-active');
+        const ringSelectors = ['.orbit-one', '.orbit-two', '.connection-line'];
+        const orbits = [
+            { periodMs: 22000, phase: 0.85 },
+            { periodMs: 26000, phase: 0.32 },
+            { periodMs: 30000, phase: 0.58 }
+        ];
+        const rings = ringSelectors.map((selector) =>
+            document.querySelector<HTMLElement>(`.hero-visual ${selector}`)
+        );
+        const frame = (now: number): void => {
+            const bounds = visual.getBoundingClientRect();
+            peers.forEach((peer, index) => {
+                const orbit = orbits[index];
+                if (!orbit) return;
+                const ring = rings[index]?.getBoundingClientRect();
+                const centerX = ring ? ring.left + ring.width / 2 - bounds.left : bounds.width / 2;
+                const centerY = ring ? ring.top + ring.height / 2 - bounds.top : bounds.height / 2;
+                const halfWidth = peer.offsetWidth / 2 + 4;
+                const halfHeight = peer.offsetHeight / 2 + 4;
+                const maxX = Math.max(bounds.width / 2 - halfWidth, 0);
+                const maxY = Math.max(bounds.height / 2 - halfHeight, 0);
+                const radiusX = Math.min(ring ? ring.width / 2 : bounds.width * 0.38, maxX);
+                const radiusY = Math.min(ring ? ring.height / 2 : bounds.height * 0.3, maxY);
+                const angle = (now / orbit.periodMs + orbit.phase) * Math.PI * 2;
+                const x = centerX + Math.cos(angle) * radiusX - peer.offsetWidth / 2;
+                const y = centerY + Math.sin(angle) * radiusY - peer.offsetHeight / 2;
+                peer.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            });
+            window.requestAnimationFrame(frame);
+        };
+        window.requestAnimationFrame(frame);
     }
 
     private bindEvents(): void {

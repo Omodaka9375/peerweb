@@ -313,39 +313,12 @@ button:disabled {
     border: 1px dashed #35353f;
     border-radius: 50%;
 }
-@keyframes peer-orbit {
-    from {
-        offset-distance: 0%;
-    }
-    to {
-        offset-distance: 100%;
-    }
-}
-@supports (offset-path: ellipse(38% 30% at 50% 50%)) {
-    @media (prefers-reduced-motion: no-preference) {
-        .peer-node {
-            top: 0;
-            right: auto;
-            bottom: auto;
-            left: 0;
-            offset-path: ellipse(38% 30% at 50% 50%);
-            offset-anchor: center;
-            offset-rotate: 0deg;
-            animation: peer-orbit linear infinite;
-        }
-        .peer-node-one {
-            animation-duration: 22s;
-            animation-delay: -2s;
-        }
-        .peer-node-two {
-            animation-duration: 26s;
-            animation-delay: -13s;
-        }
-        .peer-node-three {
-            animation-duration: 30s;
-            animation-delay: -19s;
-        }
-    }
+.hero-visual.orbit-active .peer-node {
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    will-change: transform;
 }
 .hero-terminal {
     position: absolute;
