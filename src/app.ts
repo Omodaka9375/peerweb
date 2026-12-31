@@ -12,6 +12,7 @@ import {
     planRangeResponse,
     publishSizeIssue,
     siteDocumentCsp,
+    siteFrameSandbox,
     torrentHashFromLocation
 } from './utils';
 import { qrSvg } from './qr';
@@ -210,7 +211,7 @@ class PeerWeb {
         setHidden('main-content', true);
         const readyWorker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
         const frame = byId<HTMLIFrameElement>('site-frame');
-        frame.setAttribute('sandbox', 'allow-forms allow-popups allow-scripts');
+        frame.setAttribute('sandbox', siteFrameSandbox());
         frame.removeAttribute('srcdoc');
         byId('site-viewer').dataset.hash = hash;
         if (!readyWorker) {

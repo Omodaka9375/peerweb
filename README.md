@@ -49,7 +49,7 @@ Your website should:
 - Avoid server-side processing and dynamic application backends.
 - Run without same-origin access to PeerWeb data.
 
-PeerWeb sanitizes downloaded HTML. Scripts are allowed to run, so single-page apps and games work, but the site runs inside an opaque-origin sandbox frame: scripts cannot read PeerWeb storage, cookies, IndexedDB or another site's data. Embedded frames, objects, embeds, frames, and `srcdoc` are removed.
+PeerWeb sanitizes downloaded HTML. Scripts are allowed to run, so single-page apps and games work, but the site runs inside a sandbox frame. In Chromium browsers that frame has an opaque origin, so scripts cannot read PeerWeb storage, cookies, IndexedDB or another site's data. Firefox and Safari cannot load a site through a service worker from an opaque origin, so there the frame is sandboxed but keeps the origin. Embedded frames, objects, embeds, frames, and `srcdoc` are removed.
 
 ## How it works
 
@@ -77,7 +77,7 @@ Downloaded websites are untrusted. PeerWeb uses several isolation layers:
 
 - DOMPurify sanitizes downloaded HTML when scripts are not in use; site pages are served through the service worker with a per-site Content-Security-Policy.
 - Scripts run inside the sandbox frame (`allow-scripts`), while iframes, objects, embeds, frames, and `srcdoc` are removed.
-- The site iframe omits `allow-same-origin`, creating an opaque origin.
+- The site iframe omits `allow-same-origin` in Chromium, creating an opaque origin; Firefox and Safari add it because a service worker never serves opaque-origin frames there.
 - PeerWeb storage, cookies, and application data are not shared with the site.
 - Resource responses include `X-Content-Type-Options: nosniff`.
 - Request paths are decoded and checked for directory traversal.
@@ -200,7 +200,7 @@ Select **Clear cache** to remove all cached sites, then load the site again from
 
 ### A website script fails
 
-Site scripts run inside an opaque-origin sandbox frame. Embedded iframes, objects and embeds are removed, and the site's own Content-Security-Policy is relaxed for local assets only. Cross-origin network calls that require credentials or cookies will fail by design.
+Site scripts run inside a sandbox frame. Embedded iframes, objects and embeds are removed, and the site's own Content-Security-Policy is relaxed for local assets only. Cross-origin network calls that require credentials or cookies will fail by design. In Firefox the frame keeps the origin, so page scripts share that origin but still cannot read PeerWeb's own storage unless the browser treats it as the same origin.
 
 ### Offline access
 

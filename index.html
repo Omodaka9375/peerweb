@@ -193,12 +193,12 @@
                             >
                         </li>
                         <li>
-                            <strong>Opaque origin sandbox</strong>
+                            <strong>Sandboxed site frame</strong>
                             <span
-                                >The site frame is sandboxed with <code>allow-forms</code>,
-                                <code>allow-popups</code> and <code>allow-scripts</code>. No
-                                <code>allow-same-origin</code>, so scripts cannot touch PeerWeb storage, cookies or
-                                IndexedDB.</span
+                                >In Chromium browsers the site frame runs with an opaque origin (no
+                                <code>allow-same-origin</code>), so scripts cannot touch PeerWeb storage, cookies or
+                                IndexedDB. Firefox and Safari refuse to route an opaque-origin frame through the service
+                                worker, so there the frame keeps the origin and stays sandboxed.</span
                             >
                         </li>
                         <li>
@@ -228,7 +228,7 @@
                 </div>
                 <div class="security-code">
                     <span>SANDBOX</span><code>allow-forms allow-popups allow-scripts</code> <span>ORIGIN</span
-                    ><code>opaque, no allow-same-origin</code> <span>CONTENT</span
+                    ><code>opaque in Chromium, sandboxed in Firefox</code> <span>CONTENT</span
                     ><code>DOMPurify + scripts allowed</code> <span>SERVE</span
                     ><code>/peerweb-site/&lt;hash&gt;/</code> <span>PATHS</span><code>.. rejected, 400</code>
                     <span>RANGE</span><code>validated, 206 or 416</code> <span>HEADERS</span
@@ -258,9 +258,11 @@
                 <details>
                     <summary>Can a site on PeerWeb harm my device?</summary>
                     <p>
-                        Sites on PeerWeb can run their own scripts, but only inside an opaque-origin frame: they cannot
-                        read your PeerWeb storage, cookies or files, or sign in as you. Still, only open links from
-                        people you trust, and never type a password or card number into a PeerWeb site.
+                        Sites on PeerWeb can run their own scripts inside a sandboxed frame. In Chromium browsers that
+                        frame has an opaque origin, so scripts cannot read your PeerWeb storage, cookies or files. In
+                        Firefox and Safari the frame keeps the origin so its files can load from the service worker, so
+                        treat a PeerWeb site like any other untrusted site: only open links from people you trust, and
+                        never type a password or card number into a PeerWeb site.
                     </p>
                 </details>
             </section>
@@ -347,6 +349,6 @@
             <button id="close-debug" class="close-btn" type="button" aria-label="Close debug panel">×</button>
             <div id="debug-content" class="debug-content"></div>
         </div>
-        <script type="module" src="./app.js?v=7"></script>
+        <script type="module" src="./app.js?v=8"></script>
     </body>
 </html>
