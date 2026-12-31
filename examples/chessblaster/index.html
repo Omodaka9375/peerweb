@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ChessBlaster - play against the engine</title>
+        <script src="garbochess.js"></script>
+        <script src="boardui.js"></script>
+        <style type="text/css">
+            :root {
+                --bg: #0f1116;
+                --panel: #161a21;
+                --panel-strong: #1d222b;
+                --line: #262c37;
+                --text: #e8ebf0;
+                --muted: #8a93a4;
+                --accent: #6ea8fe;
+                --sq-light: #f0d9b5;
+                --sq-dark: #b58863;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                margin: 0;
+            }
+            body {
+                min-height: 100vh;
+                background: radial-gradient(1100px 700px at 50% -12%, #1a2132 0%, var(--bg) 62%);
+                color: var(--text);
+                font: 14px/1.45 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+                -webkit-font-smoothing: antialiased;
+            }
+            .no-highlight {
+                -webkit-tap-highlight-color: transparent;
+            }
+            .app {
+                height: 100dvh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                padding: 11px 24px;
+                border-bottom: 1px solid var(--line);
+                flex: none;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.02rem;
+                font-weight: 650;
+                letter-spacing: -0.01em;
+            }
+            .brand-mark {
+                display: inline-grid;
+                place-items: center;
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                background: linear-gradient(180deg, #3f74ff, #2350d6);
+                font-size: 15px;
+                line-height: 1;
+            }
+            .brand-sub {
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            .layout {
+                flex: 1;
+                min-height: 0;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 336px;
+                gap: 28px;
+                padding: 14px 24px 18px;
+                align-items: stretch;
+            }
+
+            .board-area {
+                min-height: 0;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+            .board-wrap {
+                flex: 1;
+                min-height: 0;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                container-type: size;
+            }
+            .player {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 7px 12px;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                background: var(--panel);
+            }
+            .player-dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+            }
+            .player-dot.light {
+                background: #f4f4f4;
+            }
+            .player-dot.dark {
+                background: #22262d;
+                box-shadow: 0 0 0 1px #3d444f inset;
+            }
+            .player-name {
+                font-size: 13px;
+                font-weight: 600;
+            }
+            .player-role {
+                margin-left: auto;
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            .board-shell {
+                position: relative;
+                width: min(100%, calc(100dvh - 170px));
+                aspect-ratio: 1 / 1;
+                max-height: 100%;
+            }
+            @supports (width: 1cqw) {
+                .board-shell {
+                    width: min(100cqw, 100cqh);
+                    max-height: none;
+                }
+            }
+
+            #board {
+                position: absolute;
+                inset: 0;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow:
+                    0 26px 60px rgba(0, 0, 0, 0.55),
+                    0 0 0 1px rgba(255, 255, 255, 0.06);
+                touch-action: none;
+                user-select: none;
+            }
+            .coord {
+                position: absolute;
+                font-size: clamp(9px, 1.5vmin, 12.5px);
+                font-weight: 700;
+                line-height: 1;
+                pointer-events: none;
+                user-select: none;
+                opacity: 0.8;
+                z-index: 3;
+            }
+            .coord-rank {
+                top: 3px;
+                left: 3px;
+            }
+            .coord-file {
+                right: 4px;
+                bottom: 3px;
+            }
+            td.sq-light .coord {
+                color: #8a6440;
+            }
+            td.sq-dark .coord {
+                color: #f0d9b5;
+            }
+            #board .board-grid {
+                width: 100%;
+                height: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+            #board td {
+                padding: 0;
+                position: relative;
+            }
+            #board td.sq-light {
+                background: var(--sq-light);
+            }
+            #board td.sq-dark {
+                background: var(--sq-dark);
+            }
+            #board td.is-last::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(206, 210, 106, 0.55);
+            }
+            #board td.is-check::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at center, rgba(255, 60, 40, 0.9) 0%, rgba(255, 60, 40, 0.45) 55%, transparent 78%);
+            }
+            #board td.is-target::after {
+                content: "";
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 30%;
+                height: 30%;
+                transform: translate(-50%, -50%);
+                border-radius: 50%;
+                background: rgba(20, 22, 26, 0.28);
+                pointer-events: none;
+                z-index: 2;
+            }
+            #board td.is-capture::after {
+                content: "";
+                position: absolute;
+                inset: 6%;
+                border-radius: 50%;
+                border: 4px solid rgba(20, 22, 26, 0.32);
+                pointer-events: none;
+                z-index: 2;
+            }
+
+            .piece-wrap {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                cursor: grab;
+                z-index: 1;
+                touch-action: none;
+            }
+            .piece-wrap.is-selected {
+                background: rgba(86, 148, 255, 0.42);
+            }
+            .piece-wrap.is-dragging .piece {
+                opacity: 0.28;
+            }
+            .drag-ghost {
+                position: fixed;
+                z-index: 9999;
+                pointer-events: none;
+                background-repeat: no-repeat;
+                background-position: center;
+                background-size: 88%;
+                filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6));
+                transform: scale(1.06);
+            }
+            .piece {
+                width: 100%;
+                height: 100%;
+                background-repeat: no-repeat;
+                background-position: center;
+                background-size: 88%;
+            }
+            .piece-pawn-white {
+                background-image: url("pieces/wP.svg");
+            }
+            .piece-knight-white {
+                background-image: url("pieces/wN.svg");
+            }
+            .piece-bishop-white {
+                background-image: url("pieces/wB.svg");
+            }
+            .piece-rook-white {
+                background-image: url("pieces/wR.svg");
+            }
+            .piece-queen-white {
+                background-image: url("pieces/wQ.svg");
+            }
+            .piece-king-white {
+                background-image: url("pieces/wK.svg");
+            }
+            .piece-pawn-black {
+                background-image: url("pieces/bP.svg");
+            }
+            .piece-knight-black {
+                background-image: url("pieces/bN.svg");
+            }
+            .piece-bishop-black {
+                background-image: url("pieces/bB.svg");
+            }
+            .piece-rook-black {
+                background-image: url("pieces/bR.svg");
+            }
+            .piece-queen-black {
+                background-image: url("pieces/bQ.svg");
+            }
+            .piece-king-black {
+                background-image: url("pieces/bK.svg");
+            }
+
+            .side {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                min-height: 0;
+                overflow-y: auto;
+                padding-right: 2px;
+            }
+            .card {
+                flex: none;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--panel);
+                padding: 12px 14px;
+            }
+            .card-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 9px;
+            }
+            .card-title {
+                color: var(--muted);
+                font-size: 11px;
+                font-weight: 650;
+                letter-spacing: 0.09em;
+                text-transform: uppercase;
+            }
+            .status-text {
+                font-size: 15px;
+                font-weight: 600;
+            }
+            .badge {
+                display: none;
+                border-radius: 999px;
+                border: 1px solid #2f5fd0;
+                background: rgba(62, 110, 240, 0.16);
+                color: var(--accent);
+                font-size: 11px;
+                font-weight: 600;
+                padding: 2px 9px;
+            }
+            .badge.is-on {
+                display: inline-block;
+            }
+            #output {
+                display: block;
+                margin-top: 6px;
+                min-height: 18px;
+                color: var(--muted);
+                font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+                font-size: 11.5px;
+                line-height: 1.5;
+                word-break: break-word;
+            }
+
+            .controls {
+                display: grid;
+                grid-template-columns: 1.4fr 1fr 1fr;
+                gap: 8px;
+            }
+            .btn {
+                appearance: none;
+                border: 1px solid var(--line);
+                border-radius: 9px;
+                background: var(--panel-strong);
+                color: var(--text);
+                padding: 9px 10px;
+                font: inherit;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .btn:hover {
+                border-color: #3a4352;
+                background: #242a35;
+            }
+            .btn:active {
+                transform: translateY(1px);
+            }
+            .btn-primary {
+                border-color: #2a58d8;
+                background: linear-gradient(180deg, #4376ff, #2a58d8);
+            }
+            .btn-primary:hover {
+                background: linear-gradient(180deg, #5080ff, #3160e4);
+            }
+
+            #moveList {
+                max-height: min(200px, 22vh);
+                overflow-y: auto;
+                font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+                font-size: 12.5px;
+            }
+            .move-row {
+                display: grid;
+                grid-template-columns: 34px 1fr 1fr;
+                gap: 6px;
+                padding: 3px 6px;
+                border-radius: 6px;
+            }
+            .move-row:nth-child(odd) {
+                background: rgba(255, 255, 255, 0.025);
+            }
+            .move-num {
+                color: var(--muted);
+            }
+            .moves-empty {
+                color: var(--muted);
+                font-size: 12px;
+                padding: 4px 6px;
+            }
+
+            .field {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-top: 8px;
+                color: var(--muted);
+                font-size: 12.5px;
+            }
+            .field:first-of-type {
+                margin-top: 0;
+            }
+            .field input,
+            .field select,
+            .field textarea {
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: #10141a;
+                color: var(--text);
+                font: inherit;
+                padding: 6px 9px;
+            }
+            #TimePerMove {
+                width: 78px;
+                text-align: right;
+            }
+            .toggle {
+                appearance: none;
+                color: var(--muted);
+                font: inherit;
+                font-size: 12.5px;
+                font-weight: 600;
+                text-decoration: none;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                padding: 4px 12px;
+                background: var(--panel-strong);
+                cursor: pointer;
+            }
+            .toggle:hover {
+                border-color: #3a4352;
+            }
+            .toggle.is-on {
+                border-color: #2f5fd0;
+                color: var(--accent);
+                background: rgba(62, 110, 240, 0.16);
+            }
+            #PgnTextBox {
+                width: 100%;
+                min-height: 76px;
+                resize: vertical;
+                font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+                font-size: 12px;
+            }
+            #FenTextBox {
+                width: 100%;
+                font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+                font-size: 11.5px;
+            }
+            .colophon {
+                color: var(--muted);
+                font-size: 11px;
+                text-align: center;
+                padding-top: 2px;
+            }
+            .colophon a {
+                color: var(--muted);
+            }
+
+            @media (max-width: 900px) {
+                .app {
+                    height: auto;
+                    min-height: 100dvh;
+                    overflow: visible;
+                }
+                .layout {
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 16px;
+                    padding: 12px 14px 22px;
+                }
+                .board-area {
+                    height: auto;
+                    gap: 8px;
+                }
+                .board-wrap {
+                    container-type: normal;
+                    display: block;
+                }
+                .board-shell {
+                    width: 100%;
+                    max-height: none;
+                }
+                .side {
+                    max-height: none;
+                    overflow: visible;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <header class="topbar">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">&#9822;</span>
+                    <span>ChessBlaster</span>
+                    <span class="brand-sub">engine in your browser</span>
+                </div>
+                <div class="brand-sub">Drag a piece, or click two squares</div>
+            </header>
+
+            <main class="layout">
+                <section class="board-area" aria-label="Chess board">
+                    <div class="player">
+                        <span class="player-dot dark" aria-hidden="true"></span>
+                        <span class="player-name">Black</span>
+                        <span class="player-role">engine</span>
+                    </div>
+                    <div class="board-wrap">
+                        <div class="board-shell">
+                            <div id="board" role="application" aria-label="Chess board"></div>
+                        </div>
+                    </div>
+                    <div class="player">
+                        <span class="player-dot light" aria-hidden="true"></span>
+                        <span class="player-name">White</span>
+                        <span class="player-role">you</span>
+                    </div>
+                </section>
+
+                <aside class="side">
+                    <section class="card">
+                        <div class="card-head">
+                            <span class="card-title">Status</span>
+                            <span id="thinkingBadge" class="badge">thinking</span>
+                        </div>
+                        <div id="statusText" class="status-text">White to move</div>
+                        <span id="output"></span>
+                    </section>
+
+                    <section class="card">
+                        <div class="controls">
+                            <button id="newGameButton" class="btn btn-primary" type="button">New game</button>
+                            <button id="undoButton" class="btn" type="button">Undo</button>
+                            <button id="flipButton" class="btn" type="button">Flip</button>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <span class="card-title">Moves</span>
+                        </div>
+                        <div id="moveList"></div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <span class="card-title">Engine</span>
+                            <button id="AnalysisToggleLink" class="toggle" type="button">Analysis: Off</button>
+                        </div>
+                        <label class="field"
+                            ><span>Play as</span>
+                            <select id="sideSelect" onchange="UIChangeStartPlayer()">
+                                <option value="white">White</option>
+                                <option value="black">Black</option>
+                            </select>
+                        </label>
+                        <label class="field"
+                            ><span>Time per move</span>
+                            <input id="TimePerMove" value="3000" onchange="UIChangeTimePerMove()" /><span>ms</span>
+                        </label>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <span class="card-title">Position</span>
+                        </div>
+                        <label class="field" style="margin-top: 0">
+                            <input id="FenTextBox" onchange="UIChangeFEN()" aria-label="FEN" />
+                        </label>
+                        <label class="field" style="flex-direction: column; align-items: stretch; gap: 6px">
+                            <span>PGN</span>
+                            <textarea id="PgnTextBox" cols="50" rows="4" spellcheck="false"></textarea>
+                        </label>
+                    </section>
+
+                    <div class="colophon">
+                        Garbochess engine by Gary Linscott, piece set by Alexis Luengas (chessnut, Apache 2.0)
+                    </div>
+                </aside>
+            </main>
+        </div>
+    </body>
+</html>

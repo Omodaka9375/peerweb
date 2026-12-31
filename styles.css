@@ -407,6 +407,50 @@ button:disabled {
 .action-row .btn-text {
     color: var(--muted);
 }
+.demo-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    background: var(--panel-strong);
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+}
+.demo-card:hover {
+    border-color: var(--accent);
+    background: #201c36;
+}
+.demo-copy {
+    display: grid;
+    gap: 0.2rem;
+    max-width: 720px;
+}
+.demo-copy .eyebrow {
+    margin: 0;
+}
+.demo-copy strong {
+    color: var(--ink);
+    font-size: 1.05rem;
+}
+.demo-copy span:last-child {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+.demo-open {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.demo-card:hover .demo-open {
+    color: var(--accent-strong);
+}
 .content-section {
     width: min(1200px, calc(100% - 3rem));
     margin: auto;

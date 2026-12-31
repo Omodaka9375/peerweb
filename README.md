@@ -71,6 +71,34 @@ PeerWeb sanitizes downloaded HTML. Scripts are allowed to run, so single-page ap
 
 Media-heavy sites and other resources above the cache threshold are loaded without being stored in the site cache.
 
+### Demo seeds
+
+The PeerWeb server can seed demo sites permanently, so a demo link opens even when no visitor tab is open. Each demo is listed in `examples/seeds.json` and its files live under `examples/<directory>`:
+
+```json
+{
+    "seeds": [
+        {
+            "name": "chessblaster",
+            "directory": "chessblaster",
+            "infoHash": "b5677f18d75c3aebcdc68ad99d6585a04366626c",
+            "pieceLength": 16384
+        }
+    ]
+}
+```
+
+`scripts/deploy-local.mjs` copies every listed demo to `the seed host`, installs `the seed service`, and adds its info hash to the tracker allowlist. The seeder runs `the demo seeder`, which seeds each demo through the local tracker (`ws://the local tracker`) and announces WebRTC candidates on UDP ports the seeder port range.
+
+To add a demo:
+
+1. Put the site in `examples/<directory>` with an `index.html` at the top.
+2. Run `node scripts/demo-seed-hash.mjs <directory>` and copy the `infoHash` into `seeds.json`.
+3. Add a link to the landing page (`index.html`) if it should be listed.
+4. Run `python scripts/deploy-local.mjs`.
+
+The torrent piece length must stay `16384` for demos, and file order is name-sorted, so the hash is stable between runs.
+
 ## Security model
 
 Downloaded websites are untrusted. PeerWeb uses several isolation layers:
@@ -158,7 +186,9 @@ peerweb/
 |   |-- dev.mjs            Development server orchestration
 |   |-- serve-dist.mjs     Local static-file server
 |   |-- og-capture.mjs     OG image screenshot capture
-|   `-- og-template.html   OG image layout
+|   |-- og-template.html   OG image layout
+|   `-- demo-seed-hash.mjs Compute the info hash of a demo seed directory
+|-- examples/              Example sites (static-site, single-file, chessblaster)
 `-- dist/                   Production output
 ```
 
