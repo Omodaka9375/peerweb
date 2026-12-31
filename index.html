@@ -185,19 +185,20 @@
                     </p>
                     <ul class="security-list">
                         <li>
-                            <strong>Scripts removed</strong>
+                            <strong>Scripts run isolated</strong>
                             <span
-                                >DOMPurify strips script, iframe, object, embed and frame elements, drops
-                                <code>srcdoc</code> and every <code>on*</code> attribute, and rejects
-                                <code>javascript:</code> and <code>vbscript:</code> URLs.</span
+                                >Site scripts are allowed to run so apps and games work, but inside an opaque-origin
+                                frame: no access to PeerWeb storage, cookies, IndexedDB or the network response of other
+                                sites. Embedded frames, objects and embeds stay removed.</span
                             >
                         </li>
                         <li>
                             <strong>Opaque origin sandbox</strong>
                             <span
-                                >The site frame is sandboxed with only <code>allow-forms</code> and
-                                <code>allow-popups</code>. No scripts, no same-origin, no access to PeerWeb storage,
-                                cookies or IndexedDB.</span
+                                >The site frame is sandboxed with <code>allow-forms</code>,
+                                <code>allow-popups</code> and <code>allow-scripts</code>. No
+                                <code>allow-same-origin</code>, so scripts cannot touch PeerWeb storage, cookies or
+                                IndexedDB.</span
                             >
                         </li>
                         <li>
@@ -226,9 +227,9 @@
                     </ul>
                 </div>
                 <div class="security-code">
-                    <span>SANDBOX</span><code>allow-forms allow-popups</code> <span>ORIGIN</span
+                    <span>SANDBOX</span><code>allow-forms allow-popups allow-scripts</code> <span>ORIGIN</span
                     ><code>opaque, no allow-same-origin</code> <span>CONTENT</span
-                    ><code>DOMPurify + scripts stripped</code> <span>SERVE</span
+                    ><code>DOMPurify + scripts allowed</code> <span>SERVE</span
                     ><code>/peerweb-site/&lt;hash&gt;/</code> <span>PATHS</span><code>.. rejected, 400</code>
                     <span>RANGE</span><code>validated, 206 or 416</code> <span>HEADERS</span
                     ><code>nosniff + referrer no-referrer</code> <span>APP CSP</span><code>script-src 'self'</code>
@@ -257,9 +258,9 @@
                 <details>
                     <summary>Can a site on PeerWeb harm my device?</summary>
                     <p>
-                        Sites on PeerWeb are plain pages, like a document. They cannot run code, sign in as you, or read
-                        files on your device. Still, only open links from people you trust, and never type a password or
-                        card number into a PeerWeb site.
+                        Sites on PeerWeb can run their own scripts, but only inside an opaque-origin frame: they cannot
+                        read your PeerWeb storage, cookies or files, or sign in as you. Still, only open links from
+                        people you trust, and never type a password or card number into a PeerWeb site.
                     </p>
                 </details>
             </section>
@@ -329,7 +330,7 @@
                 id="site-frame"
                 class="site-frame"
                 title="PeerWeb website"
-                sandbox="allow-forms allow-popups"
+                sandbox="allow-forms allow-popups allow-scripts"
                 referrerpolicy="no-referrer"
             ></iframe>
         </section>
@@ -346,6 +347,6 @@
             <button id="close-debug" class="close-btn" type="button" aria-label="Close debug panel">×</button>
             <div id="debug-content" class="debug-content"></div>
         </div>
-        <script type="module" src="./app.js?v=6"></script>
+        <script type="module" src="./app.js?v=7"></script>
     </body>
 </html>

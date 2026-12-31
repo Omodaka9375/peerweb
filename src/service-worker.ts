@@ -1,6 +1,12 @@
 /// <reference lib="webworker" />
 
-import type { PendingResource, ResourceRequestMessage, ResourceResponseMessage, WorkerMessage } from './types';
+import type {
+    PendingResource,
+    ResourceRequestMessage,
+    ResourceResponseMessage,
+    SiteReadyAckMessage,
+    WorkerMessage
+} from './types';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -8,6 +14,7 @@ const SITE_PATH_PREFIX = '/peerweb-site/';
 const pendingRequests = new Map<string, PendingResource>();
 let currentSiteHash: string | null = null;
 let currentSiteFiles = new Set<string>();
+let currentSiteCsp: string | null = null;
 
 function textResponse(message: string, status: number): Response {
     return new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -45,6 +52,9 @@ function baseHeaders(contentType: string): Headers {
 
 function responseForMessage(message: ResourceResponseMessage, rangeHeader: string | null): Response {
     const headers = baseHeaders(message.contentType);
+    if (message.csp && message.contentType.startsWith('text/html')) {
+        headers.set('Content-Security-Policy', message.csp);
+    }
     if (message.status === 416) {
         headers.set('Content-Range', `bytes */${message.totalSize}`);
         return new Response(null, { status: 416, headers });
@@ -155,14 +165,22 @@ self.addEventListener('message', (event) => {
         case 'SITE_READY':
             currentSiteHash = message.hash;
             currentSiteFiles = new Set(message.fileList);
+            currentSiteCsp = message.csp;
+            if ('postMessage' in event.source) {
+                const ack: SiteReadyAckMessage = { type: 'SITE_READY_ACK', hash: message.hash };
+                event.source.postMessage(ack);
+            }
             break;
         case 'SITE_UNLOADED':
             currentSiteHash = null;
+            currentSiteCsp = null;
             currentSiteFiles.clear();
             for (const [id, pending] of pendingRequests) {
                 pending.resolve(textResponse('Site unloaded', 404));
                 pendingRequests.delete(id);
             }
+            break;
+        case 'SITE_READY_ACK':
             break;
         case 'RESOURCE_RESPONSE': {
             const pending = pendingRequests.get(message.requestId);

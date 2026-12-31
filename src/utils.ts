@@ -205,6 +205,36 @@ export function planRangeResponse(
     return { start: parsed.start, end: Math.min(cappedEnd, totalSize - 1), partial: true };
 }
 
+export function siteDocumentCsp(origin: string, allowScripts: boolean): string {
+    if (allowScripts) {
+        return [
+            "default-src * data: blob: 'unsafe-inline' 'unsafe-eval'",
+            "script-src * 'unsafe-inline' 'unsafe-eval' data: blob:",
+            "style-src * 'unsafe-inline' data: blob:",
+            'img-src * data: blob:',
+            'media-src * data: blob:',
+            'font-src * data:',
+            'connect-src * data: blob: ws: wss:',
+            "object-src 'none'",
+            "frame-src 'none'",
+            "form-action 'none'",
+            "base-uri 'none'"
+        ].join('; ');
+    }
+    return [
+        `default-src ${origin} data: blob:`,
+        "script-src 'none'",
+        `style-src ${origin} 'unsafe-inline'`,
+        `img-src ${origin} data: blob:`,
+        `media-src ${origin} blob:`,
+        `font-src ${origin} data:`,
+        `connect-src ${origin}`,
+        "object-src 'none'",
+        "frame-src 'none'",
+        "base-uri 'self'"
+    ].join('; ');
+}
+
 export function shouldStreamFile(filename: string, size: number): boolean {
     if (isMediaFile(filename)) return true;
     const base = filename.toLowerCase().split('/').pop() ?? '';

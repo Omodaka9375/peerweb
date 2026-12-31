@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { PEERWEB_COMPAT_SCRIPT } from './compat';
 import type { SiteData, SiteFile } from './types';
 import { getContentType, isMediaFile, isTextFile, virtualResourceUrl } from './utils';
 
@@ -29,7 +30,21 @@ function rewriteCss(css: string, basePath: string, hash: string): string {
         });
 }
 
-function sanitizeHtml(html: string): string {
+export interface ProcessHtmlOptions {
+    allowScripts?: boolean;
+}
+
+function sanitizeWithScripts(html: string): string {
+    const clean = new DOMParser().parseFromString(html, 'text/html');
+    clean.querySelectorAll('iframe, object, embed, frame, frameset').forEach((element) => element.remove());
+    clean.querySelectorAll('*').forEach((element) => {
+        if (element.hasAttribute('srcdoc')) element.removeAttribute('srcdoc');
+    });
+    return `<!doctype html>${clean.documentElement.outerHTML}`;
+}
+
+function sanitizeHtml(html: string, allowScripts = false): string {
+    if (allowScripts) return sanitizeWithScripts(html);
     const resources = new Map<string, { rel: string; href: string }>();
     const temporary = new DOMParser().parseFromString(html, 'text/html');
     temporary.querySelectorAll('link').forEach((link) => {
@@ -72,10 +87,15 @@ function sanitizeHtml(html: string): string {
             }
         }
     });
-    return clean.documentElement.outerHTML;
+    return `<!doctype html>${clean.documentElement.outerHTML}`;
 }
 
-export function processHtmlForPeerWeb(html: string, indexFileName: string, hash: string): string {
+export function processHtmlForPeerWeb(
+    html: string,
+    indexFileName: string,
+    hash: string,
+    options: ProcessHtmlOptions = {}
+): string {
     const document = new DOMParser().parseFromString(html, 'text/html');
     const indexSegments = indexFileName.split('/').filter(Boolean);
     const basePath = indexSegments.length > 1 ? `${indexSegments.slice(0, -1).join('/')}/` : '';
@@ -83,9 +103,9 @@ export function processHtmlForPeerWeb(html: string, indexFileName: string, hash:
         ['link', 'href'],
         ['img', 'src'],
         ['source', 'src'],
-        ['img', 'src'],
         ['video', 'src'],
-        ['audio', 'src']
+        ['audio', 'src'],
+        ['script', 'src']
     ];
 
     for (const [tag, attribute] of resourceAttributes) {
@@ -136,37 +156,14 @@ export function processHtmlForPeerWeb(html: string, indexFileName: string, hash:
         style.textContent = rewriteCss(style.textContent ?? '', basePath, hash);
     }
 
-    return sanitizeHtml(`<!doctype html>${document.documentElement.outerHTML}`);
-}
-
-export function renderSiteDocument(siteData: SiteData, hash: string): string {
-    const indexPath = Object.keys(siteData).find((path) => /(?:^|\/)index\.html?$/i.test(path));
-    const indexFile = indexPath ? siteData[indexPath] : undefined;
-    if (!indexPath || !indexFile || !indexFile.content)
-        return '<!doctype html><title>Site not found</title><h1>No index.html</h1>';
-    const processed = processHtmlForPeerWeb(decoder.decode(indexFile.content), indexPath, hash);
-    const document = new DOMParser().parseFromString(processed, 'text/html');
-    const prefix = `/peerweb-site/${hash}/`;
-    const resourcePath = (url: string): string => decodeURIComponent(url.slice(prefix.length).split(/[?#]/)[0] ?? '');
-
-    for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
-        const href = link.getAttribute('href');
-        if (!href?.startsWith(prefix)) {
-            link.remove();
-            continue;
-        }
-        const file = siteData[resourcePath(href)];
-        if (!file) {
-            link.remove();
-            continue;
-        }
-        if (!file.content) continue;
-        const style = document.createElement('style');
-        style.textContent = decoder.decode(file.content);
-        link.replaceWith(style);
+    if (options.allowScripts === true) {
+        const compat = document.createElement('script');
+        compat.setAttribute('data-peerweb-compat', '');
+        compat.textContent = PEERWEB_COMPAT_SCRIPT;
+        (document.head ?? document.documentElement).prepend(compat);
     }
-    document.querySelectorAll('script').forEach((script) => script.remove());
-    return document.documentElement.outerHTML;
+
+    return sanitizeHtml(`<!doctype html>${document.documentElement.outerHTML}`, options.allowScripts === true);
 }
 
 export function sanitizeSite(siteData: SiteData, _hash: string): SiteData {

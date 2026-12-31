@@ -1,12 +1,19 @@
 import './browser-globals';
 import { PeerWebCache } from './cache';
-import { renderSiteDocument } from './html';
 import { PEERWEB_CONFIG, SITE_PATH_PREFIX } from './config';
+import { processHtmlForPeerWeb } from './html';
 import { PeerWebLogger } from './logger';
 import { TorrentManager } from './torrent';
 import { ToastNotification } from './toast';
 import type { ResourceRequestMessage, ResourceResponseMessage, SiteData } from './types';
-import { hashFromUserInput, formatBytes, planRangeResponse, publishSizeIssue, torrentHashFromLocation } from './utils';
+import {
+    hashFromUserInput,
+    formatBytes,
+    planRangeResponse,
+    publishSizeIssue,
+    siteDocumentCsp,
+    torrentHashFromLocation
+} from './utils';
 import { qrSvg } from './qr';
 import type { SeedProgress } from './torrent';
 import type { Torrent } from 'webtorrent';
@@ -31,7 +38,10 @@ class PeerWeb {
     private readonly logger: PeerWebLogger;
     private readonly torrents: TorrentManager;
     private currentSiteData: SiteData | null = null;
+    private currentSiteHash = '';
+    private currentSiteCsp: string | null = null;
     private serviceWorkerRegistration: ServiceWorkerRegistration | null = null;
+    private pendingAck: { hash: string; resolve: () => void } | null = null;
 
     constructor() {
         this.toast = new ToastNotification(byId('toast-container'));
@@ -42,7 +52,7 @@ class PeerWeb {
         this.torrents = new TorrentManager(
             this.cache,
             (torrent) => this.updateProgress(torrent),
-            (siteData, hash) => this.displaySite(siteData, hash),
+            (siteData, hash) => void this.displaySite(siteData, hash),
             (message) => this.showError(message),
             (message) => this.toast.warning(message)
         );
@@ -70,13 +80,45 @@ class PeerWeb {
         if (!('serviceWorker' in navigator)) return;
         this.serviceWorkerRegistration = await navigator.serviceWorker.register('./peerweb-sw.js', { scope: './' });
         await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller) {
+            await new Promise<void>((resolve) => {
+                const timer = window.setTimeout(resolve, 3000);
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    window.clearTimeout(timer);
+                    resolve();
+                });
+            });
+        }
         navigator.serviceWorker.addEventListener('message', (event) => {
-            if (!event.source || !('url' in event.source) || typeof event.source.url !== 'string') return;
-            if (new URL(event.source.url).origin !== location.origin || event.source.url.includes(SITE_PATH_PREFIX))
+            const data = event.data as {
+                type?: string;
+                hash?: string;
+                requestId?: string;
+                url?: string;
+                filePath?: string;
+                range?: string | null;
+                isNavigation?: boolean;
+            } | null;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'SITE_READY_ACK') {
+                if (data.hash && this.pendingAck?.hash === data.hash) {
+                    this.pendingAck.resolve();
+                    this.pendingAck = null;
+                }
                 return;
-            const data = event.data as Partial<ResourceRequestMessage> | null;
-            if (!data || data.type !== 'RESOURCE_REQUEST' || !data.requestId || !data.url || !data.filePath) return;
-            void this.handleResourceRequest(data as ResourceRequestMessage);
+            }
+            if (data.type !== 'RESOURCE_REQUEST' || !data.requestId || !data.url || !data.filePath) return;
+            // Ignore anything posted by the sandboxed site frame itself; only the service worker asks for files.
+            const source = event.source as { url?: unknown } | null;
+            if (source && typeof source.url === 'string' && source.url.includes(SITE_PATH_PREFIX)) return;
+            void this.handleResourceRequest({
+                type: 'RESOURCE_REQUEST',
+                requestId: data.requestId,
+                url: data.url,
+                filePath: data.filePath,
+                range: data.range ?? null,
+                isNavigation: data.isNavigation === true
+            });
         });
     }
 
@@ -89,10 +131,34 @@ class PeerWeb {
             requestId: request.requestId,
             url: request.url,
             contentType: file?.type ?? 'application/octet-stream',
-            isNavigation: request.isNavigation
+            isNavigation: request.isNavigation,
+            csp: this.currentSiteCsp
         };
         if (!file) {
             worker.postMessage({ ...base, data: null, status: 404, range: null, totalSize: 0 });
+            return;
+        }
+        if (file.type === 'text/html') {
+            const raw = file.content ?? (await this.torrents.readRange(request.filePath, 0, file.size - 1));
+            if (!raw) {
+                worker.postMessage({ ...base, data: null, status: 404, range: null, totalSize: 0 });
+                return;
+            }
+            const processed = processHtmlForPeerWeb(
+                new TextDecoder().decode(raw),
+                request.filePath,
+                this.currentSiteHash,
+                { allowScripts: true }
+            );
+            const data = new TextEncoder().encode(processed).buffer as ArrayBuffer;
+            const message: ResourceResponseMessage = {
+                ...base,
+                data,
+                status: 200,
+                range: null,
+                totalSize: data.byteLength
+            };
+            worker.postMessage(message, [data]);
             return;
         }
         const totalSize = file.size;
@@ -135,21 +201,53 @@ class PeerWeb {
         await this.torrents.loadSite(hash);
     }
 
-    private displaySite(siteData: SiteData, hash: string): void {
+    private async displaySite(siteData: SiteData, hash: string): Promise<void> {
         this.currentSiteData = siteData;
+        this.currentSiteHash = hash;
+        this.currentSiteCsp = siteDocumentCsp(location.origin, true);
         setHidden('loading-overlay', true);
         setHidden('site-viewer', false);
         setHidden('main-content', true);
         const readyWorker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
-        readyWorker?.postMessage({
+        const frame = byId<HTMLIFrameElement>('site-frame');
+        frame.setAttribute('sandbox', 'allow-forms allow-popups allow-scripts');
+        frame.removeAttribute('srcdoc');
+        byId('site-viewer').dataset.hash = hash;
+        if (!readyWorker) {
+            const index = Object.entries(siteData).find(([path]) => /(?:^|\/)index\.html?$/i.test(path));
+            if (index?.[1].content) {
+                frame.srcdoc = processHtmlForPeerWeb(new TextDecoder().decode(index[1].content), index[0], hash, {
+                    allowScripts: true
+                });
+            }
+            return;
+        }
+        const indexEntry = Object.entries(siteData).find(([path]) => /(?:^|\/)index\.html?$/i.test(path));
+        const indexUrl = `${location.origin}${SITE_PATH_PREFIX}${hash}/${indexEntry ? indexEntry[0] : 'index.html'}`;
+        const ack = new Promise<void>((resolve) => {
+            const timer = window.setTimeout(() => {
+                if (this.pendingAck?.hash === hash) this.pendingAck = null;
+                resolve();
+            }, 1500);
+            this.pendingAck = {
+                hash,
+                resolve: () => {
+                    window.clearTimeout(timer);
+                    resolve();
+                }
+            };
+        });
+        readyWorker.postMessage({
             type: 'SITE_READY',
             hash,
             fileCount: Object.keys(siteData).length,
-            fileList: Object.keys(siteData)
+            fileList: Object.keys(siteData),
+            allowScripts: true,
+            csp: this.currentSiteCsp
         });
-        const frame = byId<HTMLIFrameElement>('site-frame');
-        frame.srcdoc = renderSiteDocument(siteData, hash);
-        byId('site-viewer').dataset.hash = hash;
+        await ack;
+        if (this.currentSiteHash !== hash) return;
+        frame.src = indexUrl;
     }
 
     private startPeerOrbit(): void {

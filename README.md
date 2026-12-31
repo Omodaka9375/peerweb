@@ -47,9 +47,9 @@ Your website should:
 - Include `index.html` in the site's root directory.
 - Use relative paths for internal resources.
 - Avoid server-side processing and dynamic application backends.
-- Work without embedded scripts or same-origin access to PeerWeb data.
+- Run without same-origin access to PeerWeb data.
 
-PeerWeb sanitizes downloaded HTML and removes script elements, iframes, embedded objects, and unsafe attributes. Interactive sites that depend on custom JavaScript may not work as intended.
+PeerWeb sanitizes downloaded HTML. Scripts are allowed to run, so single-page apps and games work, but the site runs inside an opaque-origin sandbox frame: scripts cannot read PeerWeb storage, cookies, IndexedDB or another site's data. Embedded frames, objects, embeds, frames, and `srcdoc` are removed.
 
 ## How it works
 
@@ -75,8 +75,8 @@ Media-heavy sites and other resources above the cache threshold are loaded witho
 
 Downloaded websites are untrusted. PeerWeb uses several isolation layers:
 
-- DOMPurify sanitizes downloaded HTML.
-- Script elements, iframes, objects, embeds, frames, and `srcdoc` are removed.
+- DOMPurify sanitizes downloaded HTML when scripts are not in use; site pages are served through the service worker with a per-site Content-Security-Policy.
+- Scripts run inside the sandbox frame (`allow-scripts`), while iframes, objects, embeds, frames, and `srcdoc` are removed.
 - The site iframe omits `allow-same-origin`, creating an opaque origin.
 - PeerWeb storage, cookies, and application data are not shared with the site.
 - Resource responses include `X-Content-Type-Options: nosniff`.
@@ -198,9 +198,9 @@ Use `http://localhost:4173` for local development instead of an insecure non-loc
 
 Select **Clear cache** to remove all cached sites, then load the site again from the peers.
 
-### The website has no interactivity
+### A website script fails
 
-Downloaded script elements and embedded documents are intentionally removed. Use static HTML and CSS, or host interactive applications separately.
+Site scripts run inside an opaque-origin sandbox frame. Embedded iframes, objects and embeds are removed, and the site's own Content-Security-Policy is relaxed for local assets only. Cross-origin network calls that require credentials or cookies will fail by design.
 
 ### Offline access
 

@@ -43,6 +43,7 @@ export interface ResourceResponseMessage {
     status: 200 | 206 | 404 | 416;
     range: ResourceResponseRange | null;
     totalSize: number;
+    csp: string | null;
 }
 
 export interface SiteReadyMessage {
@@ -50,12 +51,20 @@ export interface SiteReadyMessage {
     hash: string;
     fileCount: number;
     fileList: string[];
+    allowScripts: boolean;
+    csp: string;
+}
+
+export interface SiteReadyAckMessage {
+    type: 'SITE_READY_ACK';
+    hash: string;
 }
 
 export type WorkerMessage =
-    | { type: 'SITE_READY'; hash: string; fileCount: number; fileList: string[] }
+    | SiteReadyMessage
     | { type: 'SITE_UNLOADED' }
-    | ResourceResponseMessage;
+    | ResourceResponseMessage
+    | SiteReadyAckMessage;
 
 export interface PendingResource {
     resolve: (response: Response) => void;
