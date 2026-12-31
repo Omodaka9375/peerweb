@@ -30,30 +30,70 @@ export const PEERWEB_COMPAT_SCRIPT = `(function () {
     if (typeof NativeWorker !== 'function') return;
     function FakeWorker(url) {
         var worker = { onmessage: null, onerror: null };
-        var global = { onmessage: null, addEventListener: function () {}, removeEventListener: function () {} };
+        var mainHandlers = { message: [], error: [] };
+        worker.addEventListener = function (type, fn) {
+            if (mainHandlers[type] && typeof fn === 'function') mainHandlers[type].push(fn);
+        };
+        worker.removeEventListener = function (type, fn) {
+            var list = mainHandlers[type];
+            if (!list) return;
+            var i = list.indexOf(fn);
+            if (i !== -1) list.splice(i, 1);
+        };
+        var globalHandlers = { message: [] };
+        var global = {
+            onmessage: null,
+            addEventListener: function (type, fn) {
+                if (globalHandlers[type] && typeof fn === 'function') globalHandlers[type].push(fn);
+            },
+            removeEventListener: function (type, fn) {
+                var list = globalHandlers[type];
+                if (!list) return;
+                var i = list.indexOf(fn);
+                if (i !== -1) list.splice(i, 1);
+            }
+        };
         var inbound = [];
         var outbound = [];
         var loaded = false;
-        function deliver(handler, data) {
-            if (typeof handler === 'function') handler({ data: data });
+        function emit(handler, handlers, context, event) {
+            if (typeof handler === 'function') handler.call(context, event);
+            for (var i = 0; i < handlers.length; i++) handlers[i].call(context, event);
+        }
+        function deliver(handler, handlers, data) {
+            emit(handler, handlers, worker, { data: data });
+        }
+        function fail(message) {
+            emit(worker.onerror, mainHandlers.error, worker, { message: message });
         }
         function toMain(data) {
-            if (loaded) deliver(worker.onmessage, data);
+            if (loaded) deliver(worker.onmessage, mainHandlers.message, data);
             else inbound.push(data);
         }
         function toWorker(data) {
-            if (!loaded) { outbound.push(data); return; }
-            if (typeof global.onmessage === 'function') global.onmessage({ data: data });
+            if (!loaded) {
+                outbound.push(data);
+                return;
+            }
+            emit(global.onmessage, globalHandlers.message, global, { data: data });
         }
         global.postMessage = toMain;
         global.self = global;
         global.close = function () {};
+        function runCode(code) {
+            try {
+                var fn = new Function('self', 'postMessage', 'importScripts', 'with (self) {\\n' + code + '\\n}');
+                fn(global, toMain, global.importScripts);
+            } catch (error) {
+                fail(String((error && error.message) || error));
+            }
+        }
         global.importScripts = function () {
             for (var i = 0; i < arguments.length; i++) {
                 var xhr = new XMLHttpRequest();
                 xhr.open('GET', arguments[i], false);
                 xhr.send();
-                new Function('self', 'postMessage', 'importScripts', xhr.responseText).call(global, global, toMain, global.importScripts);
+                runCode(xhr.responseText);
             }
         };
         var source = String(url);
@@ -63,25 +103,124 @@ export const PEERWEB_COMPAT_SCRIPT = `(function () {
                 return response.text();
             })
             .then(function (code) {
-                new Function('self', 'postMessage', 'importScripts', code).call(global, global, toMain, global.importScripts);
+                runCode(code);
                 loaded = true;
                 var pendingIn = inbound.slice();
                 var pendingOut = outbound.slice();
                 inbound = [];
                 outbound = [];
-                for (var i = 0; i < pendingIn.length; i++) deliver(worker.onmessage, pendingIn[i]);
+                for (var i = 0; i < pendingIn.length; i++) deliver(worker.onmessage, mainHandlers.message, pendingIn[i]);
                 for (var j = 0; j < pendingOut.length; j++) toWorker(pendingOut[j]);
             })
-            .catch(function (error) { deliver(worker.onerror, { message: String((error && error.message) || error) }); });
+            .catch(function (error) {
+                fail(String((error && error.message) || error));
+            });
         worker.postMessage = toWorker;
-        worker.terminate = function () { loaded = false; };
+        worker.terminate = function () {
+            loaded = false;
+        };
         return worker;
     }
-    w.Worker = function (url, options) {
-        try {
-            return new NativeWorker(url, options);
-        } catch (error) {
-            return new FakeWorker(url);
+    // Prefer the real Worker. In an opaque-origin frame some browsers construct
+    // it successfully and only fail asynchronously, so keep the messages queued
+    // until the native worker proves it is alive and fall back to the in-page
+    // implementation the first time it errors.
+    function HybridWorker(url, options) {
+        var listeners = { message: [], error: [] };
+        var api = {
+            onmessage: null,
+            onerror: null,
+            postMessage: function (data) {
+                if (terminated) return;
+                if (usingFake) {
+                    if (fake) fake.postMessage(data);
+                    return;
+                }
+                queued.push(data);
+                if (native) {
+                    try {
+                        native.postMessage(data);
+                    } catch (error) {
+                        switchToFake();
+                    }
+                }
+            },
+            terminate: function () {
+                terminated = true;
+                queued = [];
+                if (native) {
+                    try {
+                        native.terminate();
+                    } catch (error) {}
+                    native = null;
+                }
+                if (fake) fake.terminate();
+            },
+            addEventListener: function (type, fn) {
+                if (listeners[type] && typeof fn === 'function') listeners[type].push(fn);
+            },
+            removeEventListener: function (type, fn) {
+                var list = listeners[type];
+                if (!list) return;
+                var i = list.indexOf(fn);
+                if (i !== -1) list.splice(i, 1);
+            }
+        };
+        var queued = [];
+        var native = null;
+        var fake = null;
+        var usingFake = false;
+        var nativeAlive = false;
+        var terminated = false;
+
+        function emit(type, event) {
+            if (terminated) return;
+            var handler = type === 'message' ? api.onmessage : api.onerror;
+            if (typeof handler === 'function') handler.call(api, event);
+            var list = listeners[type];
+            for (var i = 0; i < list.length; i++) list[i].call(api, event);
         }
+
+        function switchToFake() {
+            if (usingFake || terminated) return;
+            usingFake = true;
+            if (native) {
+                try {
+                    native.terminate();
+                } catch (error) {}
+                native = null;
+            }
+            fake = new FakeWorker(url);
+            fake.onmessage = function (event) {
+                emit('message', event);
+            };
+            fake.onerror = function (event) {
+                emit('error', event);
+            };
+            var pending = queued.slice();
+            queued = [];
+            for (var i = 0; i < pending.length; i++) fake.postMessage(pending[i]);
+        }
+
+        try {
+            native = new NativeWorker(url, options);
+            native.onmessage = function (event) {
+                if (terminated) return;
+                nativeAlive = true;
+                queued = [];
+                emit('message', event);
+            };
+            native.onerror = function () {
+                if (terminated || nativeAlive) return;
+                switchToFake();
+            };
+        } catch (error) {
+            switchToFake();
+        }
+        return api;
+    }
+
+    w.Worker = function (url, options) {
+        return new HybridWorker(url, options);
     };
 })();`;
