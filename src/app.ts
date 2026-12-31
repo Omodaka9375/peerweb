@@ -415,8 +415,6 @@ class PeerWeb {
     private updateProgress(torrent: Torrent): void {
         const progress = Math.round(torrent.progress * 100);
         byId<HTMLElement>('loading-progress-bar').style.width = `${progress}%`;
-        byId('loading-progress-text').textContent = `Downloading: ${progress}%`;
-        byId('peer-stats').textContent = `Peers: ${torrent.numPeers} | ${formatBytes(torrent.downloaded)} downloaded`;
     }
 
     private showError(message: string): void {

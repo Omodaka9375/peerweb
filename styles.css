@@ -652,12 +652,6 @@ button:disabled {
     font-size: 1.25rem;
     letter-spacing: -0.02em;
 }
-.progress-text,
-.peer-stats {
-    margin-top: 0.8rem;
-    color: var(--muted);
-    font-size: 0.75rem;
-}
 .progress-container {
     height: 0.5rem;
     margin-top: 1rem;
