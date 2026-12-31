@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kolibri OS</title>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background-color: black;
+        }
+        #screencontainer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #cnv {
+            display: block !important;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) !important;
+            image-rendering: pixelated;
+        }
+    </style>
+    <script src="libv86.js"></script>
+    <script>
+        "use strict";
+        let canvas = null
+        let canvasSizeObserver = null
+
+        function fitCanvas() {
+            if (!canvas || !canvas.width || !canvas.height) return;
+            const scale = Math.min(window.innerWidth / canvas.width, window.innerHeight / canvas.height);
+            const width = Math.max(1, Math.floor(canvas.width * scale));
+            const height = Math.max(1, Math.floor(canvas.height * scale));
+            canvas.style.setProperty("width", `${width}px`, "important");
+            canvas.style.setProperty("height", `${height}px`, "important");
+        }
+
+        window.onload = async function() {
+            canvas = document.querySelector('#cnv')
+            fitCanvas();
+            window.addEventListener("resize", fitCanvas);
+            document.addEventListener("fullscreenchange", fitCanvas);
+            canvasSizeObserver = new MutationObserver(fitCanvas);
+            canvasSizeObserver.observe(canvas, { attributes: true, attributeFilter: ["width", "height"] });
+            let state;
+            var emulator = new V86({
+                wasm_path: "v86.wasm",
+                memory_size: 32 * 1024 * 1024,
+                vga_memory_size: 2 * 1024 * 1024,
+                screen_container: document.getElementById("screencontainer"),
+                bios: {url: "seabios.bin"},
+                vga_bios: {url: "vgabios.bin"},
+                fda: {url: "kolibri.img"},
+                autostart: true,
+            });
+            canvas.addEventListener("click", async () => {
+                canvas.focus();
+                if (document.pointerLockElement !== canvas) {
+                    try {
+                        await canvas.requestPointerLock();
+                    } catch {
+                        emulator.lock_mouse();
+                    }
+                }
+            });
+            canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+        }
+        async function requestFullscreen() {
+            if (canvas.requestFullscreen) {
+                canvas.requestFullscreen();
+            } else if (canvas.webkitRequestFullscreen) { /* Safari */
+                canvas.webkitRequestFullscreen();
+            } else if (canvas.msRequestFullscreen) { /* IE11 */
+                canvas.msRequestFullscreen();
+            }
+        }
+    </script>
+</head>
+<body>
+<div id="screencontainer">
+    <div style="white-space: pre; font: 14px monospace; line-height: 14px;"></div>
+    <canvas id="cnv" style="display: none"></canvas>
+</div>
+</body>
+</html>

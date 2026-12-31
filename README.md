@@ -83,6 +83,12 @@ The PeerWeb server can seed demo sites permanently, so a demo link opens even wh
             "directory": "chessblaster",
             "infoHash": "b5677f18d75c3aebcdc68ad99d6585a04366626c",
             "pieceLength": 16384
+        },
+        {
+            "name": "kolibrios",
+            "directory": "kolibrios",
+            "infoHash": "eeff18aeb3ffb4708b12b1a4c8a6b07737be47e7",
+            "pieceLength": 16384
         }
     ]
 }

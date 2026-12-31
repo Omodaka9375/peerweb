@@ -10,3 +10,4 @@ pnpm-lock.yaml
 .bittorrent-tracker-inspect/
 server/
 examples/chessblaster/
+examples/kolibrios/
