@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Express container</title>
+    <style>
+      :root {
+        background-color: #262626;
+      }
+      :root,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+    <link rel="stylesheet" type="text/css" href="index.web.css" />
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <div id="dialog-container"></div>
+    <script type="application/javascript" src="index.web.js" defer></script>
+
+    <script>
+      const pathname = "/" //or "/"
+      let repository = pathname;
+      let options = {
+        scope: pathname,
+      };
+
+      // dev env does not use pathname
+      const isDevEnv = pathname.length === 1; // "/"
+      if (isDevEnv) {
+        options = undefined;
+      }
+
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker
+          .register(`${repository}service-worker.js`, options)
+          .then(
+            (e) => {
+              console.log('Service worker installed ok');
+              e.update();
+            },
+            (e) => console.error('Service worker install error', e)
+          );
+      }
+    </script>
+  </body>
+</html>
