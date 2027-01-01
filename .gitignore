@@ -8,4 +8,3 @@ playwright-report/
 .wt-tracker-inspect/
 .bittorrent-tracker-inspect/
 server/
-scripts/deploy-local.mjs
