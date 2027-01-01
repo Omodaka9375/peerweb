@@ -235,10 +235,9 @@
                         <li>
                             <strong>Sandboxed site frame</strong>
                             <span
-                                >In Chromium browsers the site frame runs with an opaque origin (no
-                                <code>allow-same-origin</code>), so scripts cannot touch PeerWeb storage, cookies or
-                                IndexedDB. Firefox and Safari refuse to route an opaque-origin frame through the service
-                                worker, so there the frame keeps the origin and stays sandboxed.</span
+                                >Site documents run with an opaque origin through a CSP sandbox. Scripts cannot touch
+                                PeerWeb storage, cookies or IndexedDB, and direct top-level file navigation is
+                                blocked.</span
                             >
                         </li>
                         <li>
@@ -268,7 +267,7 @@
                 </div>
                 <div class="security-code">
                     <span>SANDBOX</span><code>allow-forms allow-popups allow-scripts</code> <span>ORIGIN</span
-                    ><code>opaque in Chromium, sandboxed in Firefox</code> <span>CONTENT</span
+                    ><code>opaque through CSP sandbox</code> <span>CONTENT</span
                     ><code>DOMPurify + scripts allowed</code> <span>SERVE</span
                     ><code>/peerweb-site/&lt;hash&gt;/</code> <span>PATHS</span><code>.. rejected, 400</code>
                     <span>RANGE</span><code>validated, 206 or 416</code> <span>HEADERS</span
@@ -298,11 +297,10 @@
                 <details>
                     <summary>Can a site on PeerWeb harm my device?</summary>
                     <p>
-                        Sites on PeerWeb can run their own scripts inside a sandboxed frame. In Chromium browsers that
-                        frame has an opaque origin, so scripts cannot read your PeerWeb storage, cookies or files. In
-                        Firefox and Safari the frame keeps the origin so its files can load from the service worker, so
-                        treat a PeerWeb site like any other untrusted site: only open links from people you trust, and
-                        never type a password or card number into a PeerWeb site.
+                        Sites on PeerWeb can run their own scripts inside an opaque-origin document. They cannot read
+                        PeerWeb storage, cookies or files through same-origin access. Treat a PeerWeb site like any
+                        other untrusted site: only open links from people you trust, and never type a password or card
+                        number into a PeerWeb site.
                     </p>
                 </details>
             </section>
