@@ -87,18 +87,7 @@ describe('streaming and size limits', () => {
 });
 
 describe('site frame sandbox', () => {
-    const chrome =
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
-    const firefox = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0) Gecko/20100101 Firefox/141.0';
-    const safari =
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
-
-    it('keeps an opaque origin in Chromium', () => {
-        expect(siteFrameSandbox(chrome)).toBe('allow-forms allow-popups allow-scripts');
-    });
-
-    it('adds allow-same-origin where opaque frames cannot use the service worker', () => {
-        expect(siteFrameSandbox(firefox)).toBe('allow-forms allow-popups allow-scripts allow-same-origin');
-        expect(siteFrameSandbox(safari)).toBe('allow-forms allow-popups allow-scripts allow-same-origin');
+    it('never grants same-origin access to untrusted content', () => {
+        expect(siteFrameSandbox()).toBe('allow-forms allow-popups allow-scripts');
     });
 });

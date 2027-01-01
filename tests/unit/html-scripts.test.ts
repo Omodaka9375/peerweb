@@ -63,6 +63,7 @@ describe('processHtmlForPeerWeb with scripts enabled', () => {
 describe('siteDocumentCsp', () => {
     it('allows scripts and network access when scripts are enabled', () => {
         const csp = siteDocumentCsp('https://peerweb.network', true);
+        expect(csp).toContain('sandbox allow-scripts');
         expect(csp).toContain("script-src * 'unsafe-inline' 'unsafe-eval'");
         expect(csp).toContain("object-src 'none'");
     });

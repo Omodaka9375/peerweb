@@ -4,6 +4,7 @@ import type {
     PendingResource,
     ResourceRequestMessage,
     ResourceResponseMessage,
+    SiteClientState,
     SiteReadyAckMessage,
     WorkerMessage
 } from './types';
@@ -11,10 +12,8 @@ import type {
 declare const self: ServiceWorkerGlobalScope;
 
 const SITE_PATH_PREFIX = '/peerweb-site/';
+const clientSites = new Map<string, SiteClientState>();
 const pendingRequests = new Map<string, PendingResource>();
-let currentSiteHash: string | null = null;
-let currentSiteFiles = new Set<string>();
-let currentSiteCsp: string | null = null;
 
 function textResponse(message: string, status: number): Response {
     return new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -52,14 +51,19 @@ function baseHeaders(contentType: string): Headers {
 
 function responseForMessage(message: ResourceResponseMessage, rangeHeader: string | null): Response {
     const headers = baseHeaders(message.contentType);
-    if (message.csp && message.contentType.startsWith('text/html')) {
+    if (['image/svg+xml', 'application/xml', 'text/xml'].includes(message.contentType)) {
+        headers.set(
+            'Content-Security-Policy',
+            "sandbox; default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+        );
+    } else if (message.contentType.startsWith('text/html') && message.csp) {
         headers.set('Content-Security-Policy', message.csp);
     }
     if (message.status === 416) {
         headers.set('Content-Range', `bytes */${message.totalSize}`);
         return new Response(null, { status: 416, headers });
     }
-    if (message.status === 404 || !message.data || message.data.byteLength === 0) {
+    if (message.status === 404 || !message.data) {
         return textResponse('Not found', 404);
     }
     if (message.status === 206 && message.range) {
@@ -85,23 +89,27 @@ function responseForMessage(message: ResourceResponseMessage, rangeHeader: strin
     return new Response(message.data, { status: 200, headers });
 }
 
-function normalizeFilePath(filePath: string): string {
+function normalizeFilePath(filePath: string, files: Set<string>): string {
     if (!filePath || filePath.endsWith('/')) return `${filePath}index.html`;
-    if (currentSiteFiles.has(filePath)) return filePath;
+    if (files.has(filePath)) return filePath;
     if (!filePath.includes('.')) {
-        if (currentSiteFiles.has(`${filePath}.html`)) return `${filePath}.html`;
+        if (files.has(`${filePath}.html`)) return `${filePath}.html`;
         return `${filePath}/index.html`;
     }
     return filePath;
 }
 
-async function requestResource(request: Request, filePath: string): Promise<Response> {
+async function requestResource(
+    request: Request,
+    clientId: string,
+    site: SiteClientState,
+    filePath: string
+): Promise<Response> {
     const requestId = crypto.randomUUID();
     const isNavigation = request.mode === 'navigate';
     const range = request.headers.get('Range');
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const mainClient = clients.find((client) => !client.url.includes(SITE_PATH_PREFIX));
-    if (!mainClient) return isNavigation ? textResponse('PeerWeb is not open', 503) : textResponse('Not found', 404);
+    const client = await self.clients.get(clientId);
+    if (!client) return isNavigation ? textResponse('Site is not available', 503) : textResponse('Not found', 404);
 
     return new Promise<Response>((resolve) => {
         const timeout = self.setTimeout(() => {
@@ -109,6 +117,8 @@ async function requestResource(request: Request, filePath: string): Promise<Resp
             resolve(isNavigation ? textResponse('Site is still loading', 503) : textResponse('Not found', 404));
         }, 15_000);
         pendingRequests.set(requestId, {
+            clientId,
+            hash: site.hash,
             resolve: (response) => {
                 self.clearTimeout(timeout);
                 resolve(response);
@@ -123,9 +133,10 @@ async function requestResource(request: Request, filePath: string): Promise<Resp
             url: request.url,
             filePath,
             range,
-            isNavigation
+            isNavigation,
+            hash: site.hash
         };
-        mainClient.postMessage(message);
+        client.postMessage(message);
     });
 }
 
@@ -133,8 +144,20 @@ async function handlePeerWebRequest(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const pathParts = url.pathname.split('/').filter(Boolean);
     if (pathParts.length < 2 || pathParts[0] !== 'peerweb-site') return textResponse('Invalid PeerWeb URL', 400);
-    const hash = pathParts[1];
-    if (hash !== currentSiteHash) return textResponse('Site not loaded', 404);
+
+    // Site files are untrusted. Only iframe navigations may render them; direct
+    // top-level navigation must not give their scripts the PeerWeb origin.
+    if (request.mode === 'navigate' && request.headers.get('sec-fetch-dest') !== 'iframe') {
+        return textResponse('Site content must be viewed inside PeerWeb', 403);
+    }
+
+    const hash = pathParts[1]?.toLowerCase() ?? '';
+    if (!hash) return textResponse('Invalid PeerWeb URL', 400);
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const client = clients.find((candidate) => clientSites.get(candidate.id)?.hash === hash);
+    const site = client ? clientSites.get(client.id) : undefined;
+    if (!client || !site) return textResponse('Site not loaded', 404);
+
     let filePath = pathParts.slice(2).join('/');
     try {
         filePath = decodeURIComponent(filePath);
@@ -142,8 +165,8 @@ async function handlePeerWebRequest(request: Request): Promise<Response> {
         return textResponse('Invalid path', 400);
     }
     if (filePath.split('/').includes('..')) return textResponse('Invalid path', 400);
-    filePath = normalizeFilePath(filePath || 'index.html');
-    return requestResource(request, filePath);
+    filePath = normalizeFilePath(filePath || 'index.html', site.files);
+    return requestResource(request, client.id, site, filePath);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -153,40 +176,40 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-    if (
-        !event.source ||
-        !('url' in event.source) ||
-        typeof event.source.url !== 'string' ||
-        event.source.url.includes(SITE_PATH_PREFIX)
-    )
-        return;
+    if (!event.source || !('id' in event.source) || typeof event.source.id !== 'string') return;
+    const sourceUrl = 'url' in event.source ? event.source.url : '';
+    if (sourceUrl.includes(SITE_PATH_PREFIX)) return;
+    const clientId = event.source.id;
     const message = event.data as WorkerMessage;
     switch (message.type) {
-        case 'SITE_READY':
-            currentSiteHash = message.hash;
-            currentSiteFiles = new Set(message.fileList);
-            currentSiteCsp = message.csp;
+        case 'SITE_READY': {
+            clientSites.set(clientId, {
+                hash: message.hash.toLowerCase(),
+                files: new Set(message.fileList),
+                csp: message.csp
+            });
             if ('postMessage' in event.source) {
                 const ack: SiteReadyAckMessage = { type: 'SITE_READY_ACK', hash: message.hash };
                 event.source.postMessage(ack);
             }
             break;
-        case 'SITE_UNLOADED':
-            currentSiteHash = null;
-            currentSiteCsp = null;
-            currentSiteFiles.clear();
+        }
+        case 'SITE_UNLOADED': {
+            clientSites.delete(clientId);
             for (const [id, pending] of pendingRequests) {
+                if (pending.clientId !== clientId) continue;
                 pending.resolve(textResponse('Site unloaded', 404));
                 pendingRequests.delete(id);
             }
             break;
+        }
         case 'SITE_READY_ACK':
             break;
         case 'RESOURCE_RESPONSE': {
             const pending = pendingRequests.get(message.requestId);
-            if (!pending) break;
+            if (!pending || pending.clientId !== clientId || pending.hash !== message.hash.toLowerCase()) break;
             pendingRequests.delete(message.requestId);
-            pending.resolve(responseForMessage(message, pending.range));
+            pending.resolve(responseForMessage(message, pending.range ?? null));
             break;
         }
     }

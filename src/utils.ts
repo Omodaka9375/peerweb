@@ -208,6 +208,7 @@ export function planRangeResponse(
 export function siteDocumentCsp(origin: string, allowScripts: boolean): string {
     if (allowScripts) {
         return [
+            'sandbox allow-scripts',
             "default-src * data: blob: 'unsafe-inline' 'unsafe-eval'",
             "script-src * 'unsafe-inline' 'unsafe-eval' data: blob:",
             "style-src * 'unsafe-inline' data: blob:",
@@ -235,17 +236,8 @@ export function siteDocumentCsp(origin: string, allowScripts: boolean): string {
     ].join('; ');
 }
 
-export function siteFrameSandbox(userAgent?: string): string {
-    const agent = userAgent ?? (typeof navigator === 'undefined' ? '' : (navigator.userAgent ?? ''));
-    // Chromium routes requests from an opaque-origin (sandboxed) frame through the
-    // service worker, so the site keeps its own sandboxed origin there. Firefox and
-    // WebKit follow the spec instead and never intercept opaque-origin requests, so a
-    // sandboxed site cannot load any of its files. Those browsers keep the sandbox
-    // but add allow-same-origin so the site can still load from the worker.
-    const chromium = /\b(?:Chrome|Chromium|CriOS)\//.test(agent);
-    return chromium
-        ? 'allow-forms allow-popups allow-scripts'
-        : 'allow-forms allow-popups allow-scripts allow-same-origin';
+export function siteFrameSandbox(): string {
+    return 'allow-forms allow-popups allow-scripts';
 }
 
 export function shouldStreamFile(filename: string, size: number): boolean {

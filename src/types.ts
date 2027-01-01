@@ -1,4 +1,4 @@
-import type { Torrent, TorrentFile } from 'webtorrent';
+import type { Torrent } from 'webtorrent';
 
 export interface SiteFile {
     content: ArrayBuffer | null;
@@ -25,6 +25,7 @@ export interface ResourceRequestMessage {
     filePath: string;
     range: string | null;
     isNavigation: boolean;
+    hash: string;
 }
 
 export interface ResourceResponseRange {
@@ -44,6 +45,7 @@ export interface ResourceResponseMessage {
     range: ResourceResponseRange | null;
     totalSize: number;
     csp: string | null;
+    hash: string;
 }
 
 export interface SiteReadyMessage {
@@ -67,8 +69,16 @@ export type WorkerMessage =
     | SiteReadyAckMessage;
 
 export interface PendingResource {
+    clientId: string;
+    hash: string;
     resolve: (response: Response) => void;
     timeout: number;
     range: string | null;
     isNavigation: boolean;
+}
+
+export interface SiteClientState {
+    hash: string;
+    files: Set<string>;
+    csp: string;
 }

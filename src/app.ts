@@ -118,7 +118,8 @@ class PeerWeb {
                 url: data.url,
                 filePath: data.filePath,
                 range: data.range ?? null,
-                isNavigation: data.isNavigation === true
+                isNavigation: data.isNavigation === true,
+                hash: data.hash ?? ''
             });
         });
     }
@@ -126,6 +127,7 @@ class PeerWeb {
     private async handleResourceRequest(request: ResourceRequestMessage): Promise<void> {
         const worker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
         if (!worker) return;
+        if (request.hash !== this.currentSiteHash) return;
         const file = this.currentSiteData?.[request.filePath];
         const base = {
             type: 'RESOURCE_RESPONSE' as const,
@@ -133,7 +135,8 @@ class PeerWeb {
             url: request.url,
             contentType: file?.type ?? 'application/octet-stream',
             isNavigation: request.isNavigation,
-            csp: this.currentSiteCsp
+            csp: this.currentSiteCsp,
+            hash: request.hash
         };
         if (!file) {
             worker.postMessage({ ...base, data: null, status: 404, range: null, totalSize: 0 });
@@ -164,6 +167,17 @@ class PeerWeb {
         }
         const totalSize = file.size;
         const plan = planRangeResponse(totalSize, request.range, PEERWEB_CONFIG.maxRangeResponseBytes);
+        if (totalSize === 0) {
+            const empty: ResourceResponseMessage = {
+                ...base,
+                data: new ArrayBuffer(0),
+                status: 200,
+                range: null,
+                totalSize
+            };
+            worker.postMessage(empty);
+            return;
+        }
         if (plan === 'invalid') {
             worker.postMessage({ ...base, data: null, status: 416, range: null, totalSize });
             return;
@@ -211,7 +225,8 @@ class PeerWeb {
         setHidden('main-content', true);
         const readyWorker = navigator.serviceWorker.controller ?? this.serviceWorkerRegistration?.active;
         const frame = byId<HTMLIFrameElement>('site-frame');
-        frame.setAttribute('sandbox', siteFrameSandbox());
+        if (readyWorker) frame.removeAttribute('sandbox');
+        else frame.setAttribute('sandbox', siteFrameSandbox());
         frame.removeAttribute('srcdoc');
         byId('site-viewer').dataset.hash = hash;
         if (!readyWorker) {
