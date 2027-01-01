@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' wss: https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0E191D">
+    <meta name="description" content="A decentralized chat client for Nostr.">
+    <title>Peerster - Nostr messager on PeerWeb</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+</head>
+<body>
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Peerster</h2>
+            <p class="loading-status">Initializing...</p>
+        </div>
+    </div>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="user-profile">
+                <div class="profile-header">
+                    <h2>Peerster</h2>
+                    <button type="button" class="icon-btn" id="relayBtn" aria-label="Relay settings" title="Relays">
+                        <span class="material-symbols-rounded">settings</span>
+                    </button>
+                </div>
+                <div class="profile-info">
+                    <div class="avatar"></div>
+                    <div class="user-details">
+                        <span class="username">Anonymous</span>
+                        <span class="npub">Not connected</span>
+                    </div>
+                </div>
+            </div>
+            <div class="sections">
+                <div class="sidebar-search">
+                    <input type="search" id="channelSearch" placeholder="Search channels and DMs" autocomplete="off" spellcheck="false" aria-label="Search channels and DMs">
+                </div>
+                <div class="section">
+                    <div class="section-header">
+                        <h3>Channels</h3>
+                        <button type="button" id="newChannelBtn" class="new-channel-btn" aria-label="Create channel">+</button>
+                    </div>
+                    <div id="channelList" class="section-list channel-list"></div>
+                </div>
+                <div class="section dm-section">
+                    <div class="section-header">
+                        <h3>Direct Messages</h3>
+                        <button type="button" id="newDMBtn" class="new-channel-btn" aria-label="Start direct message">+</button>
+                    </div>
+                    <div id="dmList" class="section-list dm-list"></div>
+                </div>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="chat-header">
+                <div class="header-content">
+                    <div class="channel-info">
+                        <button type="button" class="icon-btn navigation-toggle" id="toggleNavigationBtn" aria-label="Toggle channels" aria-expanded="false">
+                            <span class="material-symbols-rounded">menu</span>
+                        </button>
+                        <div class="avatar" id="headerAvatar"></div>
+                        <div class="conversation-heading">
+                            <h2 id="currentChannel">No conversation</h2>
+                            <span class="conversation-id" id="conversationId"></span>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button type="button" class="icon-btn" id="toggleSearchBtn" aria-label="Search in conversation" aria-expanded="false">
+                            <span class="material-symbols-rounded">search</span>
+                        </button>
+                        <button type="button" class="icon-btn" id="exportChatBtn" aria-label="Export conversation" title="Export conversation">
+                            <span class="material-symbols-rounded">download</span>
+                        </button>
+                        <button type="button" class="icon-btn" id="toggleSidebarBtn" aria-label="Toggle conversation details" aria-expanded="false">
+                            <span class="material-symbols-rounded">info</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="message-search hidden" id="messageSearchBar">
+                    <input type="search" id="messageSearchInput" placeholder="Search in this conversation" autocomplete="off" spellcheck="false" aria-label="Search in this conversation">
+                </div>
+            </div>
+            <div class="empty-state" id="emptyState">
+                <h3>Nothing open yet</h3>
+                <p>Pick a channel or a direct message on the left to read its history and write to it.</p>
+            </div>
+            <div class="messages hidden" id="messageContainer"></div>
+            <div class="composer">
+                <div class="reply-bar hidden" id="replyBar">
+                    <span class="reply-preview" id="replyPreview"></span>
+                    <button type="button" class="icon-btn" id="cancelReplyBtn" aria-label="Cancel reply">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </div>
+                <div class="message-input">
+                    <textarea id="messageInput" rows="1" aria-label="Message" placeholder="Write a message"></textarea>
+                    <button type="button" id="sendMessageBtn">Send</button>
+                </div>
+            </div>
+        </div>
+        <div class="right-sidebar hidden" id="rightSidebar"></div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2 id="loginTitle">Connect to Nostr</h2>
+            <p id="loginHint">Enter a private key, or use a browser signer extension.</p>
+            <div class="form-group" id="keyGroup">
+                <label for="privateKeyInput">Private key (nsec or hex)</label>
+                <input type="password" id="privateKeyInput" placeholder="nsec1..." autocomplete="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="form-group" id="pinGroup">
+                <label for="pinInput">PIN (optional, encrypts the stored key)</label>
+                <input type="password" id="pinInput" placeholder="Leave empty to store unencrypted" autocomplete="off" inputmode="numeric" maxlength="32">
+            </div>
+            <button type="button" id="connectBtn">Connect</button>
+            <div class="login-divider"><span>or</span></div>
+            <button type="button" id="nip07Btn" class="secondary-btn">Connect with browser extension (NIP-07)</button>
+            <button type="button" id="forgetBtn" class="link-btn hidden">Use another key</button>
+        </div>
+    </div>
+
+    <div id="newChannelModal" class="modal">
+        <div class="modal-content">
+            <h2>Create New Channel</h2>
+            <div class="form-group">
+                <label for="channelName">Channel Name</label>
+                <input type="text" id="channelName" placeholder="Enter channel name">
+            </div>
+            <div class="form-group">
+                <label for="channelDescription">Description</label>
+                <textarea id="channelDescription" placeholder="Enter channel description"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="channelPicture">Channel Picture URL</label>
+                <input type="url" id="channelPicture" placeholder="https://example.com/image.png">
+            </div>
+            <div class="form-group">
+                <label for="channelBanner">Banner Image URL</label>
+                <input type="url" id="channelBanner" placeholder="https://example.com/banner.png">
+            </div>
+            <div class="modal-buttons">
+                <button type="button" id="createChannelBtn">Create Channel</button>
+                <button type="button" class="cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="newDMModal" class="modal">
+        <div class="modal-content">
+            <h2>Start New DM</h2>
+            <div class="form-group">
+                <label for="dmPubkey">Recipient's Public Key</label>
+                <input type="text" id="dmPubkey" placeholder="npub..." autocomplete="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="modal-buttons">
+                <button type="button" id="startDMBtn">Start Chat</button>
+                <button type="button" class="cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="profile-modal-header">
+                <div class="profile-modal-avatar"></div>
+                <div class="profile-modal-info">
+                    <h2 class="profile-modal-name"></h2>
+                    <span class="profile-modal-npub"></span>
+                </div>
+            </div>
+            <div class="profile-modal-about"></div>
+            <div class="modal-buttons">
+                <button type="button" id="muteUserBtn" class="secondary-btn">Mute user</button>
+                <button type="button" class="cancel-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="channelProfileModal">
+        <div class="modal-content">
+            <div class="banner"></div>
+            <div class="profile-modal-header">
+                <div class="profile-modal-avatar" id="channelProfileAvatar"></div>
+                <div class="profile-modal-info">
+                    <h2 class="profile-modal-name" id="channelProfileName"></h2>
+                    <div class="profile-modal-id" id="channelProfileId"></div>
+                </div>
+            </div>
+            <div class="profile-modal-about" id="channelProfileAbout"></div>
+            <div class="channel-stats" id="channelProfileStats"></div>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="relayModal" class="modal">
+        <div class="modal-content">
+            <h2>Settings</h2>
+            <p class="modal-hint">Messages are read from and written to every relay in this list.</p>
+            <div id="relayList" class="relay-list"></div>
+            <div class="form-group">
+                <label for="relayInput">Add relay</label>
+                <input type="url" id="relayInput" placeholder="wss://relay.example.com" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="modal-buttons">
+                <button type="button" id="addRelayBtn">Add Relay</button>
+                <button type="button" class="cancel-btn">Close</button>
+            </div>
+            <div class="muted-section">
+                <div class="section-header"><h3>Muted users</h3></div>
+                <div id="mutedList" class="relay-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/nostr-tools.bundle.js" integrity="sha256-XUeAXnQu/3eoc5d967Su6j2wWmaeveY9yj9KWXW2q+Q="></script>
+    <script src="app.js"></script>
+</body>
+</html>

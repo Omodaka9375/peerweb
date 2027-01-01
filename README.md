@@ -101,6 +101,12 @@ The PeerWeb server can seed demo sites permanently, so a demo link opens even wh
             "directory": "expressjs",
             "infoHash": "8e056d4b0e1c3932b0f8f6729152307eb9d99902",
             "pieceLength": 16384
+        },
+        {
+            "name": "peerster",
+            "directory": "peerster",
+            "infoHash": "73f5cc3587af69e78ece122a0a9ec64d484cade3",
+            "pieceLength": 16384
         }
     ]
 }
