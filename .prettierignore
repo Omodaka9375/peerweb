@@ -8,7 +8,6 @@ pnpm-lock.yaml
 .github/
 .wt-tracker-inspect/
 .bittorrent-tracker-inspect/
-server/
 examples/chessblaster/
 examples/kolibrios/
 examples/codeeditor/

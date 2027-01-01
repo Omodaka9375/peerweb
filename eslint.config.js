@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
     {
-        ignores: ['dist/**', 'node_modules/**', '''examples/**', 'coverage/**', 'test-results/**']
+        ignores: ['dist/**', 'node_modules/**', 'server/**', 'examples/**', 'coverage/**', 'test-results/**']
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,
@@ -48,19 +48,6 @@ export default tseslint.config(
                 clearTimeout: 'readonly',
                 Buffer: 'readonly',
                 WebSocket: 'readonly'
-            }
-        }
-    },
-    {
-        files: [],
-        languageOptions: {
-            globals: {
-                process: 'readonly',
-                console: 'readonly',
-                setTimeout: 'readonly',
-                setInterval: 'readonly',
-                clearTimeout: 'readonly',
-                Buffer: 'readonly'
             }
         }
     },
