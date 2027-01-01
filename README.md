@@ -71,57 +71,22 @@ PeerWeb sanitizes downloaded HTML. Scripts are allowed to run, so single-page ap
 
 Media-heavy sites and other resources above the cache threshold are loaded without being stored in the site cache.
 
-### Demo seeds
+### Demo sites
 
-The PeerWeb server can seed demo sites permanently, so a demo link opens even when no visitor tab is open. Each demo is listed in `examples/seeds.json` and its files live under `examples/<directory>`:
+The live demos linked from the landing page open even when no visitor tab is open. Their sites live in this repository under `examples/<directory>`, one folder per demo, each with an `index.html`:
 
-```json
-{
-    "seeds": [
-        {
-            "name": "chessblaster",
-            "directory": "chessblaster",
-            "infoHash": "b5677f18d75c3aebcdc68ad99d6585a04366626c",
-            "pieceLength": 16384
-        },
-        {
-            "name": "kolibrios",
-            "directory": "kolibrios",
-            "infoHash": "eeff18aeb3ffb4708b12b1a4c8a6b07737be47e7",
-            "pieceLength": 16384
-        },
-        {
-            "name": "codeeditor",
-            "directory": "codeeditor",
-            "infoHash": "4b562dc04c80afbf54aa7f5f41fa1119a64b8dc5",
-            "pieceLength": 16384
-        },
-        {
-            "name": "expressjs",
-            "directory": "expressjs",
-            "infoHash": "8e056d4b0e1c3932b0f8f6729152307eb9d99902",
-            "pieceLength": 16384
-        },
-        {
-            "name": "peerster",
-            "directory": "peerster",
-            "infoHash": "73f5cc3587af69e78ece122a0a9ec64d484cade3",
-            "pieceLength": 16384
-        }
-    ]
-}
-```
+- `examples/chessblaster` — ChessBlaster
+- `examples/kolibrios` — KolibriOS
+- `examples/codeeditor` — Smart Text Editor
+- `examples/expressjs` — Express in the browser
+- `examples/peerster` — Peerster
 
-`scripts/deploy-local.mjs` copies every listed demo to `the seed host`, installs `the seed service`, and adds its info hash to the tracker allowlist. The seeder runs `the demo seeder`, which seeds each demo through the local tracker (`ws://the local tracker`) and announces WebRTC candidates on UDP ports the seeder port range.
+Each demo is served by its own torrent, so the info hash of a demo is derived from its files. Run `node scripts/demo-seed-hash.mjs <directory>` to compute the hash for a demo folder.
 
 To add a demo:
 
 1. Put the site in `examples/<directory>` with an `index.html` at the top.
-2. Run `node scripts/demo-seed-hash.mjs <directory>` and copy the `infoHash` into `seeds.json`.
-3. Add a link to the landing page (`index.html`) if it should be listed.
-4. Run `python scripts/deploy-local.mjs`.
-
-The torrent piece length must stay `16384` for demos, and file order is name-sorted, so the hash is stable between runs.
+2. Add a link to the landing page (`index.html`) so it is listed.
 
 ## Security model
 
@@ -212,7 +177,7 @@ peerweb/
 |   |-- og-capture.mjs     OG image screenshot capture
 |   |-- og-template.html   OG image layout
 |   `-- demo-seed-hash.mjs Compute the info hash of a demo seed directory
-|-- examples/              Example sites (static-site, single-file, chessblaster)
+|-- examples/              Demo sites served from this repository
 `-- dist/                   Production output
 ```
 
@@ -286,7 +251,7 @@ Yes. Publish the updated files as a new torrent and share the new info hash.
 Publishing a site above 50 MB shows a warning, and above 512 MB PeerWeb refuses to publish. Small text assets are kept in memory; media files and assets over 2 MB are streamed from the torrent on demand and served in byte-range chunks of up to 4 MB. On phones, sites above 25 MB show a memory warning before loading, and sites above 200 MB warn on desktop.
 
 **Can I use a custom domain?**
-Yes. Deploy PeerWeb on your own domain, update the tracker URL in `src/config.ts`, and allow your origin in the tracker's `origin allowlist` if you run your own tracker. Service workers and secure contexts require HTTPS in production.
+Yes. Deploy PeerWeb on your own domain, update the tracker URL in `src/config.ts`, and point it at a tracker you run yourself. Service workers and secure contexts require HTTPS in production.
 
 **Does PeerWeb use a central hosting server?**
 The application is served as static files, but the website content is shared directly through WebTorrent peers rather than a central website host.

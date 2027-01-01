@@ -1,6 +1,6 @@
 // Compute the torrent info hash for a demo site directory.
 // Usage: node scripts/demo-seed-hash.mjs <examples-directory> [seed-name]
-// Prints the hash to paste into examples/seeds.json.
+// Prints the torrent info hash for a demo directory under examples/.
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import WebTorrent from 'webtorrent';
